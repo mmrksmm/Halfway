@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halfway</title>
+<meta name="description" content="Halfway helps people with aphasia speak: a few taps become a full sentence in their own voice and style, with AI that runs privately on the device.">
+<meta name="theme-color" content="#F2F1EC">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="11" cy="15" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M19 6a9 9 0 0 1 0 18" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Halfway</span>
+    </div>
+    <div class="partners" role="group" aria-labelledby="partnersLabel">
+      <span class="muted" id="partnersLabel">Talking with</span>
+      <div class="partner-list" id="partners"></div>
+    </div>
+    <div class="top-actions">
+      <button class="engine-pill" id="engineBtn" type="button"><span class="dot" aria-hidden="true"></span><span id="engineLabel">Instant mode</span><span class="short" id="engineShort" aria-hidden="true">AI</span></button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+      <button class="urgent-btn" id="urgentBtn" type="button">Urgent</button>
+    </div>
+  </header>
+
+  <section class="heard" aria-label="What the other person said">
+    <button class="mic" id="micBtn" type="button" aria-pressed="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>
+      <span id="micLabel">Listen</span>
+    </button>
+    <div class="heard-body">
+      <label class="muted" for="heardInput" id="heardLabel">They said</label>
+      <input class="heard-input" id="heardInput" type="text" autocomplete="off" placeholder="Tap Listen, or type what they said">
+    </div>
+    <button class="icon-btn subtle" id="heardClear" type="button" aria-label="Clear what they said">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </section>
+
+  <section class="replies-wrap" aria-labelledby="repliesLabel">
+    <div class="replies-head">
+      <h2 class="sr-only" id="repliesLabel">Suggested replies</h2>
+      <span class="source" id="sourceLabel">Instant suggestions</span>
+      <span class="thinking" id="thinking" hidden><span class="spinner" aria-hidden="true"></span>Thinking on this device…</span>
+    </div>
+    <div class="replies" id="replies"></div>
+  </section>
+
+  <section class="lower">
+    <div class="hints-panel">
+      <div class="hints-head">
+        <span class="muted">Your hints</span>
+        <div class="chosen" id="chosen" aria-live="polite"></div>
+        <button class="ghost-btn" id="clearHints" type="button">Clear</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Word groups" id="tabs"></div>
+      <div class="tiles" id="tiles" role="tabpanel"></div>
+    </div>
+    <div class="quick" aria-label="Quick answers">
+      <button class="quick-btn yes" type="button" data-say="Yes.">Yes</button>
+      <button class="quick-btn no" type="button" data-say="No.">No</button>
+      <button class="quick-btn wait" type="button" data-say="Wait a moment, please.">Wait a moment</button>
+    </div>
+  </section>
+
+  <div class="said" id="said" role="status" aria-live="assertive"></div>
+</div>
+
+<dialog class="sheet urgent-sheet" id="urgentDlg" aria-labelledby="urgentTitle">
+  <div class="sheet-head">
+    <h2 id="urgentTitle">Urgent</h2>
+    <button class="icon-btn on-dark" type="button" data-close aria-label="Close">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <p class="urgent-note">One tap speaks out loud, at full volume.</p>
+  <div class="urgent-grid">
+    <button class="u-btn big" type="button" data-urgent="I'm in pain. Please help me.">I’m in pain</button>
+    <button class="u-btn" type="button" data-urgent="Please call someone for me.">Call someone</button>
+    <button class="u-btn" type="button" data-urgent="I need the bathroom, please.">Bathroom</button>
+    <button class="u-btn" type="button" data-urgent="It's hard to breathe. I need help now.">Hard to breathe</button>
+    <button class="u-btn" type="button" data-urgent="Could I have some water, please?">Water</button>
+    <button class="u-btn dim" type="button" data-urgent="Stop, please.">Stop, please</button>
+    <button class="u-btn dim" type="button" data-urgent="I don't understand. Please say it again, slowly.">I don’t understand</button>
+  </div>
+</dialog>
+
+<dialog class="sheet word-sheet" id="wordDlg" aria-labelledby="wordTitle">
+  <form method="dialog" id="wordForm">
+    <div class="sheet-head">
+      <h2 id="wordTitle">Type a word</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <label class="sr-only" for="wordInput">Word</label>
+    <input class="field big-field" id="wordInput" type="text" autocomplete="off" placeholder="A few letters are enough">
+    <div class="word-actions">
+      <button class="primary-btn" type="submit" value="add">Add hint</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="sheet settings-sheet" id="settingsDlg" aria-labelledby="settingsTitle">
+  <div class="sheet-head">
+    <h2 id="settingsTitle">Settings</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Close">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="settings-body">
+    <section class="set-section" aria-labelledby="sAbout">
+      <h3 id="sAbout">About me</h3>
+      <p class="muted">Family can fill this in. Suggestions will sound like the real person.</p>
+      <label class="field-label" for="pName">Name</label>
+      <input class="field" id="pName" type="text" autocomplete="off">
+      <label class="field-label" for="pAbout">A little about them</label>
+      <textarea class="field" id="pAbout" rows="2"></textarea>
+      <span class="field-label" id="stylesLabel">How do they talk?</span>
+      <div class="chip-row" id="pStyles" role="group" aria-labelledby="stylesLabel"></div>
+      <label class="field-label" for="pSayings">Words they always use (comma separated)</label>
+      <input class="field" id="pSayings" type="text" autocomplete="off">
+    </section>
+
+    <section class="set-section" aria-labelledby="sPeople">
+      <h3 id="sPeople">People around them</h3>
+      <div id="peopleList" class="people-list"></div>
+      <button class="ghost-btn" id="addPerson" type="button">Add a person</button>
+    </section>
+
+    <section class="set-section" aria-labelledby="sVoice">
+      <h3 id="sVoice">Voice</h3>
+      <div class="model-list" id="voiceEngines" role="radiogroup" aria-label="Voice type"></div>
+      <div class="sub-box" id="naturalBox">
+        <label class="field-label" for="naturalSelect">Natural voice</label>
+        <select class="field" id="naturalSelect"></select>
+        <div class="progress" id="voiceProgress" hidden><div class="bar" id="voiceBar"></div></div>
+        <p class="muted small" id="voiceStatus" aria-live="polite"></p>
+      </div>
+      <div class="sub-box" id="systemBox">
+        <label class="field-label" for="voiceSelect">Device voice</label>
+        <select class="field" id="voiceSelect"></select>
+      </div>
+      <label class="field-label" for="rateInput">Speed <span id="rateValue"></span></label>
+      <input id="rateInput" type="range" min="0.6" max="1.4" step="0.05">
+      <button class="ghost-btn" id="testVoice" type="button">Test voice</button>
+    </section>
+
+    <section class="set-section" id="aiSection" aria-labelledby="sAi">
+      <h3 id="sAi">Smart suggestions</h3>
+      <p class="muted">Download a small AI model once. After that it runs entirely on this device: free, private, and it works with no internet.</p>
+      <div class="model-list" id="modelList" role="radiogroup" aria-label="AI model"></div>
+      <p class="warn" id="gpuWarn" hidden>This browser has no WebGPU, so the AI model can’t run here. Instant suggestions still work. Try the latest Chrome or Edge on a laptop or Android tablet.</p>
+      <div class="progress" id="aiProgress" hidden><div class="bar" id="aiBar"></div></div>
+      <p class="muted small" id="aiStatus" aria-live="polite"></p>
+      <div class="ai-actions">
+        <button class="primary-btn" id="aiLoad" type="button">Download and turn on</button>
+        <button class="ghost-btn" id="aiOff" type="button" hidden>Turn off</button>
+      </div>
+    </section>
+
+    <section class="set-section" aria-labelledby="sPrivacy">
+      <h3 id="sPrivacy">Privacy</h3>
+      <p class="muted">Everything stays in this browser on this device. Voice input uses the browser’s own speech service, which may use the internet; you can always type instead.</p>
+      <button class="ghost-btn danger" id="resetAll" type="button">Reset to demo person</button>
+    </section>
+  </div>
+</dialog>
+
+<dialog class="sheet intro-sheet" id="introDlg" aria-labelledby="introTitle">
+  <h2 id="introTitle">Halfway gives a voice back.</h2>
+  <p class="intro-lead">For people with aphasia after a stroke: they understand everything, but words won’t come. Halfway meets them halfway.</p>
+  <ol class="intro-steps">
+    <li><strong>Hear.</strong> The other person speaks, or you type what they said.</li>
+    <li><strong>Hint.</strong> Tap one or two words, like <em>bad</em> + <em>leg</em>.</li>
+    <li><strong>Say it.</strong> Pick a full sentence. It is spoken out loud.</li>
+  </ol>
+  <p class="muted small">You are trying it as Daniel, a demo person. Change anything in Settings.</p>
+  <div class="intro-actions">
+    <button class="primary-btn" type="button" id="introTry">Try a conversation</button>
+    <button class="ghost-btn" type="button" data-close>Start blank</button>
+  </div>
+</dialog>
+</body>
+</html>
