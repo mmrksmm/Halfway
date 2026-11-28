@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halfway model bench</title>
+<style>body { font: 15px/1.5 system-ui, sans-serif; margin: 24px; } pre { white-space: pre-wrap; }</style>
+</head>
+<body>
+<h1>On-device model bench</h1>
+<p>Runs fixed conversation cases through a model and shows latency, raw output and what survives the quality filter.
+Use <code>?model=&lt;id&gt;</code>.</p>
+<pre id="out">Loading…</pre>
+<script type="module">
+  import * as llm from '../src/engine/llm.js';
+  import { buildMessages } from '../src/engine/context.js';
+  import { parseReplies } from '../src/engine/parse.js';
+  import { filterReplies } from '../src/engine/quality.js';
+  import { demoProfile } from '../src/profile.js';
+
+  const CASES = [
+    ['How did you sleep last night?', ['bad', 'leg']],
+    ['Do you want to go to the garden today?', []],
+    ['', ['want', 'tea']],
+    ['Max is coming over later.', ['happy']],
+    ['What would you like for dinner?', ['fish']],
+    ['', ['coffee', 'tea']],
+  ];
+  const out = document.getElementById('out');
+  const log = (s) => { out.textContent += `\n${s}`; };
+  const model = new URLSearchParams(location.search).get('model') || llm.MODELS[0].id;
+  const profile = demoProfile();
+  window.__BENCH__ = { model, cases: [], done: false };
+  out.textContent = `Model: ${model}`;
+  const t0 = performance.now();
+  await llm.loadModel(model, ({ progress }) => { document.title = `${Math.round(progress * 100)}%`; });
+  log(`Loaded in ${Math.round(performance.now() - t0)} ms`);
+  const w = performance.now();
+  await llm.warmUp();
+  log(`Warm-up ${Math.round(performance.now() - w)} ms`);
+  for (const [heard, hints] of CASES) {
+    const ctx = { profile, partner: profile.people[0], heard, hints, history: [] };
+    const s = performance.now();
+    let firstMs = null;
+    const raw = await llm.complete(buildMessages(ctx), (text) => {
+      if (firstMs === null && parseReplies(text, { complete: false }).length) firstMs = Math.round(performance.now() - s);
+    });
+    const ms = Math.round(performance.now() - s);
+    const kept = filterReplies(parseReplies(raw), ctx).map((r) => r.text);
+    window.__BENCH__.cases.push({ heard, hints, ms, firstMs, raw, kept });
+    log(`\n[first reply ${firstMs} ms, all ${ms} ms] heard: "${heard}" hints: ${hints.join(', ') || '-'}\n  raw: ${raw}\n  kept: ${JSON.stringify(kept)}`);
+  }
+  window.__BENCH__.done = true;
+  log('\nDone.');
+</script>
+</body>
+</html>

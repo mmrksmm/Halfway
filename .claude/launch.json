@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "halfway",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-I", "tools/serve.py", "5173"],
+      "port": 5173
+    }
+  ]
+}

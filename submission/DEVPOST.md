@@ -1,0 +1,158 @@
+# Halfway
+
+**Tagline (Devpost "elevator pitch", max 200 characters):**
+A few taps become a full sentence, in your own style and a natural voice. Free, private AI that runs on the device, for people who lost their words after a stroke.
+
+**Track:** SHIP — The Buildathon
+
+---
+
+## Inspiration
+
+Daniel understands every word his wife says. He just can't answer.
+
+That is everyday life with **aphasia**, a language disorder that usually follows a stroke. More than
+**2 million people in the US alone** live with it, about **180,000 more** every year, and roughly
+**one in three strokes** causes it (National Aphasia Association). Thinking is intact; finding and
+producing words is not.
+
+The standard tools are picture grids and text-to-speech boards (AAC). They help, but they are slow:
+AAC users typically communicate at **10–20 words per minute, versus 125–185 for speech**
+(Yusufali et al., 2023). A conversation partner waits, the moment passes, and many people simply
+stop trying. The best-known AAC app costs about **$250**.
+
+Recent research prototypes show that language models can turn fragments into sentences for people
+with aphasia (R-SPEAK, JMIR 2026; Aphasia-GPT, 2024). We wanted to make that idea something a family
+can open in a browser tonight: **free, private, offline, and sounding like a real person.**
+
+## What it does
+
+Halfway meets the person halfway.
+
+1. **Hear.** The other person speaks (or a carer types what they said).
+2. **Hint.** The person taps one or two words, for example *bad* + *leg*. Words are grouped by the
+   Fitzgerald colour key that speech therapists already use.
+3. **Say it.** Halfway offers three complete sentences in different tones: direct, softer, and
+   "like me" (in their own style and sayings). One tap speaks it aloud in a natural voice.
+
+> Anna: "How did you sleep last night?"
+> Daniel taps 😣 *bad* + *leg*
+> Halfway: "Badly. My leg hurt all night." · "Not so well, my leg kept aching." · "My leg is giving me trouble again."
+
+Also included:
+- **Knows who you are talking to.** Pick Anna (wife), Max (son) or Dr. Lee and the tone adapts.
+- **Personal.** Family describes how the person talks: jokes a lot, short and direct, favourite sayings.
+- **Natural voice.** A neural voice runs on the device. Phrases on screen are prepared in advance,
+  so a tap plays instantly, and they are remembered between visits.
+- **Always there:** Yes / No / Wait a moment, an Urgent screen (pain, bathroom, hard to breathe…),
+  and spelling a word when no tile fits.
+- **Accessible by design:** 64 px+ targets for one hand or tremor, at most three choices, no menus
+  in the conversation screen, Atkinson Hyperlegible type, high contrast, light and dark themes.
+- **Private and offline.** No account, no server. Profile, conversation, models and voice all stay
+  in the browser. After the first load it works without internet.
+
+## How we built it
+
+Halfway is a static web app (installable PWA) with no backend.
+
+- **Instant mode (rule-based, any device).** A small engine composes sentences from the hint
+  categories (feelings, body, actions, things, places, people) and guarantees that every reply uses
+  every content hint. It works immediately, with nothing to download.
+- **On-device AI (optional).** [WebLLM](https://github.com/mlc-ai/web-llm) runs Qwen 2.5 (0.5B or
+  1.5B) or Llama 3.2 3B on the GPU through WebGPU, in a Web Worker. We tuned for speed on modest
+  hardware: a short prompt with one worked example, replies as three numbered lines instead of JSON
+  (about half the tokens), streaming so each sentence appears as soon as its line is done, an early
+  stop after the third line, a warm-up run when the model loads, a short pause so rapid taps become
+  one request, and stale requests are interrupted. On our test laptop the model answers in about
+  4 seconds (first sentence after about 3), while instant suggestions are on screen immediately.
+  The voice queue pauses while the model thinks, because both compete for the CPU.
+- **Quality filter.** Small models sometimes answer as the wrong person, ramble, or ignore a hint.
+  For someone who cannot correct a sentence by speaking, a wrong sentence is worse than a plain one,
+  so every AI reply is checked: it must use the hint words, stay short, not repeat the question, not
+  narrate, and not swap roles ("Would you like some tea?"). Rejected replies are replaced with
+  instant ones.
+- **Natural voice.** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via kokoro-js and
+  ONNX Runtime Web (WebAssembly, multi-threaded through cross-origin isolation). A priority queue
+  prepares the visible phrases first, a tapped phrase jumps the queue, stale phrases are dropped,
+  and audio is persisted in Cache Storage so common phrases are instant next time.
+- **Test-driven.** 58 automated tests cover the sentence engine, prompt building, output parsing,
+  the quality filter and the audio queue. A benchmark page measures model latency and quality.
+
+## Challenges we ran into
+
+- **Small models, real stakes.** The 0.5B model is fast enough for conversation but often got the
+  perspective wrong ("Anna, how did you sleep?"). Prompt work alone was not enough; the quality
+  filter plus the instant engine as a safety net made the experience trustworthy.
+- **Latency.** Our first AI version took 9–26 seconds per answer. Streaming, plain-line output, a
+  shorter prompt, warm-up and coalescing taps brought it to about 4 seconds.
+- **The voice is the person.** Mixing a robotic fallback voice with the natural one felt like two
+  different people talking. We redesigned the audio pipeline so the same voice is always used, and
+  prepared in advance where possible.
+- **Running in a browser.** WebGPU availability varies by device; multi-threaded WebAssembly needs
+  cross-origin isolation headers. Everything degrades gracefully to instant mode and the device voice.
+
+## Accomplishments that we're proud of
+
+- A complete, working flow: hear, hint, speak, in three taps, with no account and no server.
+- Every reply uses every hint word, verified by tests.
+- Natural voice that plays in a few milliseconds for prepared phrases.
+- A design that treats the user as an adult: calm, legible, dignified.
+
+## What we learned
+
+- For assistive tech, **predictability beats cleverness**. A filter that says "no" to the AI is a feature.
+- Perceived speed is a design problem: streaming the first sentence matters more than total time.
+- Small open models in the browser are now genuinely usable, if the product is built around their limits.
+
+## What's next
+
+- Test with people with aphasia and speech and language therapists, and measure words per minute.
+- More languages (the voice model and the open LLMs already support several).
+- Learn from the person's own accepted phrases, entirely on device.
+- Picture symbols alongside words, and switch scanning for people who cannot tap.
+- Voice banking: let people use a voice close to their own.
+
+## Built with
+
+javascript · html · css · webgpu · webassembly · web-workers · webllm · qwen2.5 · llama-3.2 ·
+kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api · service-worker · pwa
+
+## Try it
+
+- **Live demo:** [ADD YOUR DEPLOYED LINK]
+- **Source code:** [ADD YOUR REPOSITORY LINK]
+- Works best in the latest Chrome or Edge on a laptop or Android tablet. Instant mode and the natural
+  voice work without a GPU; the optional AI model needs WebGPU.
+
+## Disclosure
+
+- **When the work was done:** the first prototype (design concept, instant engine, interface, voice)
+  was built on 28 November 2026, before the event started on 4 December. During the event we
+  [DESCRIBE WHAT YOU ADD OR CHANGE DURING 4–11 DECEMBER].
+- **AI assistance:** much of the code, the tests and this write-up were produced with Claude
+  (Anthropic) under our direction.
+- **Third-party components:** WebLLM (Apache-2.0), Qwen 2.5 (Apache-2.0) and Llama 3.2 (Llama 3.2
+  Community License) models, kokoro-js and Kokoro-82M (Apache-2.0), Transformers.js / ONNX Runtime
+  Web (Apache-2.0 / MIT), Atkinson Hyperlegible font (SIL OFL), Web Speech API.
+- The app is a communication aid, not a medical device, and gives no medical advice.
+
+## Sources
+
+- National Aphasia Association — How common is aphasia? https://aphasia.org/faq-list/how-common-is-aphasia/
+- Yusufali et al., 2023 — Bridging the communication rate gap (AAC 10–16 wpm vs 140–150 wpm speech).
+  https://staffwww.dcs.shef.ac.uk/people/S.Goetze/papers/2023_Yusufali_HCII_Bridging_the_Communication_Rate_Gap_Enhancing_Text_Input_for_Augmentative_and_Alternative_Communication__AAC_.pdf
+- Proloquo2Go price on the US App Store ($249.99, checked November 2026). https://apppricinglab.com/app/apple/308368164
+- R-SPEAK, JMIR 2026. https://www.jmir.org/2026/1/e93518/PDF
+- Aphasia-GPT, BYU 2024. https://scholarsarchive.byu.edu/facpub/8764
+
+---
+
+## Judging criteria map
+
+| Criterion | Weight | Where it is shown |
+|---|---|---|
+| Problem identification and relevance | 15% | Inspiration (sourced numbers), video 0:00–0:40, deck slides 2–3 |
+| Innovation and originality | 20% | On-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
+| Technical implementation and functionality | 25% | How we built it, 58 tests, benchmark page, live demo, deck slides 6–7 |
+| Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
+| Presentation and demonstration | 20% | 2:30 video with captions, deck, screenshots, one-click live demo |

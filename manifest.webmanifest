@@ -1,0 +1,12 @@
+{
+  "name": "Halfway",
+  "short_name": "Halfway",
+  "description": "A few taps become a full sentence, spoken in your own style. Private, on-device AI for people with aphasia.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F2F1EC",
+  "theme_color": "#F2F1EC",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
