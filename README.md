@@ -60,6 +60,7 @@ Cross-Origin-Embedder-Policy: credentialless
 | `src/app.js` | The interface |
 | `tests/` | Browser test runner and benchmark |
 | `submission/` | Devpost text, video script, screenshots |
+| `video/` | The demo video as code ([Remotion](https://www.remotion.dev)): `cd video && npm install && npm run render` |
 | `.claude/skills/` | Claude Code skills used to build it (grill-me, tdd, frontend-design, pitch-deck) |
 
 ## How this was built

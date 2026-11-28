@@ -4,6 +4,8 @@
 
 # Demo video lives on YouTube, not in the repository
 submission/*.mp4
+video/node_modules/
+video/out/
 
 # OS and editor
 .DS_Store
