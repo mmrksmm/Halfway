@@ -69,3 +69,15 @@
 - Правила требуют раскрыть использование ИИ — это сделано, скрывать не нужно и нельзя.
 - Если вам меньше 18 — нужно согласие родителей.
 - Призы могут быть недоступны в некоторых странах — уточните у организаторов, если это важно.
+
+## План на 4–11 декабря (для раздела Disclosure)
+
+Строку «During the event I …» в `DEVPOST.md` заполняем **после** того, как работа сделана, и только тем, что
+действительно сделано в эти дни. Коммиты на GitHub с датами 4–11 декабря это подтвердят.
+
+| Что сделать | Кто | Черновик фразы (вставлять, только если сделано) |
+|---|---|---|
+| Запоминать выбранные фразы на устройстве и предлагать их снова | с Claude | added on-device learning: Halfway remembers the sentences a person chooses and offers them again |
+| Картинки-символы рядом со словами | с Claude | added picture symbols next to the hint words |
+| Дать попробовать 2–3 людям и записать, что мешало | вы | tested the app with [N] people and changed [WHAT] because of what they said |
+| Сравнить время ответа: набор текста и Halfway | вы | measured answer time: typing [X] s, Halfway [Y] s, over [N] sentences |
