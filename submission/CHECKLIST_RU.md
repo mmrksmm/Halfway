@@ -32,7 +32,7 @@
 **Готово:** `submission/halfway-demo.mp4` (~1:39, 1080p, 30 fps). Анимационный ролик на Remotion
 (код в папке `video/`): 3D-мокапы, курсор нажимает подсказки, переходы, кинетическая типографика,
 голос диктора (Kokoro, af_heart), голос Daniel (Kokoro, am_michael), синтезированные звуки и музыка.
-Осталось только загрузить его на YouTube как **Unlisted** (доступ по ссылке) и вставить ссылку в Devpost.
+**Загружено на YouTube (Unlisted):** https://youtu.be/L99IDOaJzyc — эту ссылку вставить в Devpost.
 Чтобы что-то поменять в ролике, попросите Claude: правки вносятся в `video/src/scenes.tsx`.
 
 Если захотите записать живую версию с мышкой (по желанию):
@@ -50,8 +50,8 @@
 | Elevator pitch | строка «Tagline» из `DEVPOST.md` |
 | About the project | всё от «## Inspiration» до «## Built with» из `DEVPOST.md` |
 | Built with | список из раздела «Built with» |
-| Try it out | ссылка на демо + ссылка на GitHub |
-| Video demo | ссылка на YouTube |
+| Try it out | https://mmrksmm.github.io/Halfway/ и https://github.com/mmrksmm/Halfway |
+| Video demo | https://youtu.be/L99IDOaJzyc |
 | Image gallery | файлы из `submission/screenshots/` (1, 2, 3, 5, 6) |
 | Track | SHIP — The Buildathon |
 | Дополнительно | PDF презентации (в презентации: Share → Export → PDF) |

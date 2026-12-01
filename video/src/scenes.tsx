@@ -83,8 +83,8 @@ export const Problem: React.FC = () => {
       <Sequence from={s(6.8)}>
         <AbsoluteFill style={{ justifyContent: 'center', padding: '0 220px', gap: 48 }}>
           <Words text="Words per minute" size={64} />
-          <Bar label="Speaking" value="125–185" pct={100} color={C.accent} delay={s(0.3)} />
-          <Bar label="Picture-board AAC" value="10–20" pct={11} color={C.urgent} delay={s(1.6)} />
+          <Bar label="Speaking" value="140–150" pct={100} color={C.accent} delay={s(0.3)} />
+          <Bar label="Picture-board AAC" value="10–16" pct={11} color={C.urgent} delay={s(1.6)} />
           <Words text="Conversations move on without them." delay={s(3.6)} stagger={4} size={52} weight={400} color={C.muted} />
         </AbsoluteFill>
       </Sequence>

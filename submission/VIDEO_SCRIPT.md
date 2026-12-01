@@ -15,7 +15,7 @@ No face on camera needed.
 | 0:00–0:08 | Black screen, then the line of text fades in. | *Daniel understands every word his wife says.* |
 | 0:08–0:15 | Same, second line. | *He just can't answer.* |
 | 0:15–0:28 | Simple title card: "Aphasia" with the three numbers appearing one by one. | *After a stroke, 1 in 3 people lose words. Over 2 million in the US alone live with aphasia.* |
-| 0:28–0:40 | A picture-grid AAC board being tapped slowly (or just the text). | *Today's tools are picture boards: 10–20 words a minute, versus 150 when we speak. Conversations move on without them.* |
+| 0:28–0:40 | A picture-grid AAC board being tapped slowly (or just the text). | *Today's tools are picture boards: 10–16 words a minute, versus 140–150 when we speak. Conversations move on without them.* |
 | 0:40–0:48 | Halfway welcome screen. Click "Try a conversation". | *Halfway meets them halfway.* |
 | 0:48–1:05 | Conversation screen. "Anna said: How did you sleep last night?" is shown. Tap **Feelings → bad**, then **Body → leg**. The three cards update. | *Anna asks a question. Daniel taps two words: bad, leg.* |
 | 1:05–1:15 | Tap the first card. The app speaks: "Badly. My leg hurt all night." Banner shows the sentence. | *(let the app's voice play — no caption over it)* |
