@@ -120,7 +120,7 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 ## Try it
 
 - **Live demo:** [ADD YOUR DEPLOYED LINK]
-- **Source code:** [ADD YOUR REPOSITORY LINK]
+- **Source code:** https://github.com/mmrksmm/Halfway
 - Works best in the latest Chrome or Edge on a laptop or Android tablet. Instant mode and the natural
   voice work without a GPU; the optional AI model needs WebGPU.
 
