@@ -10,29 +10,19 @@
 |---|---|---|
 | Описание проекта | Готовый текст на английском | `submission/DEVPOST.md` |
 | Демонстрационные материалы | Сценарий видео + скриншоты + презентация | `submission/VIDEO_SCRIPT.md`, `submission/screenshots/`, презентация-артефакт |
-| Рабочий прототип / ссылка на демо | Приложение | нужно выложить в интернет (шаг 2) |
-| Репозиторий с кодом | Весь проект | нужно выложить на GitHub (шаг 1) |
+| Рабочий прототип / ссылка на демо | Приложение | https://mmrksmm.github.io/Halfway/ |
+| Репозиторий с кодом | Весь проект | https://github.com/mmrksmm/Halfway |
 | Раскрытие сторонних инструментов и ИИ | Раздел Disclosure | конец `DEVPOST.md` |
 
 ## Шаг 1. Репозиторий на GitHub
 
-**Загружен:** https://github.com/mmrksmm/Halfway (пока закрытый). Перед подачей его нужно сделать
-публичным: Settings → General → Danger Zone → Change visibility → Public. Учтите, что вместе с ним
-станет видна почта, указанная в коммитах.
+**Готово:** https://github.com/mmrksmm/Halfway (публичный).
 
 ## Шаг 2. Демо-ссылка
 
-Самый простой вариант — **GitHub Pages**: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
-Адрес будет https://mmrksmm.github.io/Halfway/ . Голос там готовится чуть медленнее, остальное так же.
-
-Вариант с более быстрым голосом — **Netlify** (бесплатно, файл `_headers` уже готов):
-1. Зайдите на app.netlify.com, войдите через GitHub.
-2. **Add new site → Import an existing project → GitHub → halfway**. Build command оставить пустым,
-   publish directory — `/` (корень).
-3. Через минуту получите ссылку вида `https://halfway-xxxx.netlify.app`. Можно переименовать в
-   Site settings → Change site name.
-
-Альтернатива — Vercel (тоже бесплатно, `vercel.json` уже готов).
+**Готово:** https://mmrksmm.github.io/Halfway/ (GitHub Pages). Обновляется сам после каждой отправки
+изменений на GitHub. Голос там готовится чуть медленнее, чем на хостинге с заголовками из `_headers`
+(Netlify, Cloudflare) или `vercel.json` (Vercel), в остальном всё то же.
 
 После этого откройте ссылку в Chrome и проверьте: приветствие → Try a conversation → нажать фразу
 → звучит голос. Голос в первый раз скачивается ~20–40 секунд.
@@ -67,7 +57,7 @@
 | Дополнительно | PDF презентации (в презентации: Share → Export → PDF) |
 
 Перед отправкой:
-- [ ] В `DEVPOST.md` заменена `[ADD YOUR DEPLOYED LINK]` (ссылка на репозиторий уже вписана).
+- [x] В `DEVPOST.md` вписаны ссылки на демо и репозиторий.
 - [ ] В разделе Disclosure вписано, что сделано **в период 4–11 декабря** (правила требуют явно
       отделить работу во время хакатона от сделанного раньше).
 - [ ] На последнем слайде презентации заменены `[DEMO LINK]` и `[REPOSITORY LINK]` — скажите мне ссылки, я обновлю.

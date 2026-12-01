@@ -3,6 +3,8 @@
 **A few taps become a whole sentence, in your own style and a natural voice.**
 Free, private AI that runs on the device, for people who lost their words after a stroke (aphasia).
 
+**Try it:** https://mmrksmm.github.io/Halfway/ (latest Chrome or Edge)
+
 ![Halfway conversation screen](submission/screenshots/2-coffee-or-tea.png)
 
 The other person speaks. The person taps one or two hint words (`bad` + `leg`). Halfway offers
