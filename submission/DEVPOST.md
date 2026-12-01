@@ -17,7 +17,7 @@ That is everyday life with **aphasia**, a language disorder that usually follows
 producing words is not.
 
 The standard tools are picture grids and text-to-speech boards (AAC). They help, but they are slow:
-AAC users typically communicate at **10–20 words per minute, versus 125–185 for speech**
+AAC users typically communicate at **10–16 words per minute, versus 140–150 for speech**
 (Yusufali et al., 2023). A conversation partner waits, the moment passes, and many people simply
 stop trying. The best-known AAC app costs about **$250**.
 
@@ -72,7 +72,7 @@ Halfway is a static web app (installable PWA) with no backend.
   narrate, and not swap roles ("Would you like some tea?"). Rejected replies are replaced with
   instant ones.
 - **Natural voice.** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via kokoro-js and
-  ONNX Runtime Web (WebAssembly, multi-threaded through cross-origin isolation). A priority queue
+  ONNX Runtime Web (WebAssembly, multi-threaded where the host sends cross-origin isolation headers). A priority queue
   prepares the visible phrases first, a tapped phrase jumps the queue, stale phrases are dropped,
   and audio is persisted in Cache Storage so common phrases are instant next time.
 - **Test-driven.** 58 automated tests cover the sentence engine, prompt building, output parsing,
@@ -119,6 +119,7 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 
 ## Try it
 
+- **Video:** https://youtu.be/L99IDOaJzyc
 - **Live demo:** https://mmrksmm.github.io/Halfway/
 - **Source code:** https://github.com/mmrksmm/Halfway
 - Works best in the latest Chrome or Edge on a laptop or Android tablet. Instant mode and the natural
@@ -126,11 +127,14 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 
 ## Disclosure
 
-- **When the work was done:** the first prototype (design concept, instant engine, interface, voice)
-  was built on 28 November 2026, before the event started on 4 December. During the event we
+- **When the work was done:** the first prototype (design concept, instant engine, on-device AI, interface, voice)
+  was built between 28 November and 1 December 2026, before the event started on 4 December, together with the
+  tests, the demo video, the deck and this write-up. During the event I
   [DESCRIBE WHAT YOU ADD OR CHANGE DURING 4–11 DECEMBER].
-- **AI assistance:** much of the code, the tests and this write-up were produced with Claude
-  (Anthropic) under our direction.
+- **AI assistance:** most of the code, the tests, this write-up, the deck and the demo video were produced
+  with Claude (Anthropic) under my direction. I chose the problem from options Claude proposed, directed the product and design,
+  tested the app and asked for fixes. The voices in the video are synthetic (Kokoro-82M); Daniel and
+  his family are fictional.
 - **Third-party components:** WebLLM (Apache-2.0), Qwen 2.5 (Apache-2.0) and Llama 3.2 (Llama 3.2
   Community License) models, kokoro-js and Kokoro-82M (Apache-2.0), Transformers.js / ONNX Runtime
   Web (Apache-2.0 / MIT), Atkinson Hyperlegible font (SIL OFL), Web Speech API.
@@ -155,4 +159,4 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 | Innovation and originality | 20% | On-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
 | Technical implementation and functionality | 25% | How we built it, 58 tests, benchmark page, live demo, deck slides 6–7 |
 | Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
-| Presentation and demonstration | 20% | 2:30 video with captions, deck, screenshots, one-click live demo |
+| Presentation and demonstration | 20% | 1:39 video with captions, deck, screenshots, one-click live demo |
