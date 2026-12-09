@@ -75,3 +75,12 @@ test('context: works with a minimal profile and no partner', () => {
   assert.match(msgs[0].content, /the user/i);
   assert.equal(msgs.at(-1).role, 'user');
 });
+
+test('context: feeling hints are explained as the speaker\'s own (hot = temperature)', () => {
+  const user = buildMessages({ profile, partner, heard: '', hints: ['hot', 'bored'] }).at(-1).content;
+  assert.match(user, /Daniel feels too hot and is bored/);
+  assert.match(user, /room temperature/);
+  assert.match(user, /never ask the other person/i);
+  const plain = buildMessages({ profile, partner, heard: '', hints: ['tea'] }).at(-1).content;
+  assert.ok(!/Feelings are/.test(plain), 'no feeling line without feeling hints');
+});

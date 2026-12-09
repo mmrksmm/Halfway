@@ -60,9 +60,10 @@ export async function unloadModel() {
 export const isReady = () => !!engine;
 export const loadedModel = () => currentId;
 
-// Three short numbered lines are about 40 tokens; 70 leaves headroom while
+// Three short numbered lines are about 40 tokens; 90 leaves headroom (so the
+// third line is not cut off mid-sentence) while
 // stopping a rambling model early.
-const MAX_TOKENS = 70;
+const MAX_TOKENS = 90;
 
 // Streams the answer: onText gets the whole text so far after every token, so
 // each reply can be shown the moment its line is finished.

@@ -28,3 +28,21 @@ export function categoryOf(word, profile, partner) {
   if (names.includes(w)) return 'people';
   return 'other';
 }
+
+// Ways a reply can express each feeling without repeating the hint word
+// ("bad" -> "Not great, honestly."). Used to check that a model reply really
+// says how the person feels, and the gloss tells the model what a word means
+// here ("hot" is the temperature, nothing else).
+export const FEELINGS = {
+  good: { gloss: 'feels good', words: ['good', 'fine', 'great', 'well', 'better', 'okay', 'ok', 'alright', 'all right', 'brilliant', 'lovely'] },
+  bad: { gloss: 'feels bad', words: ['bad', 'not great', 'not good', 'awful', 'terrible', 'rough', 'poorly', 'worse', 'horrible', 'rubbish', 'unwell'] },
+  tired: { gloss: 'is tired', words: ['tired', 'exhausted', 'sleepy', 'worn out', 'weary', 'shattered', 'knackered', 'drained', 'rest', 'nap'] },
+  happy: { gloss: 'is happy', words: ['happy', 'glad', 'great', 'lovely', 'pleased', 'wonderful', 'cheerful', 'delighted', 'good'] },
+  sad: { gloss: 'is sad', words: ['sad', 'down', 'low', 'upset', 'unhappy', 'miserable', 'blue', 'cry', 'miss'] },
+  scared: { gloss: 'is scared or worried', words: ['scared', 'afraid', 'frightened', 'worried', 'nervous', 'anxious', 'fear', 'panic'] },
+  bored: { gloss: 'is bored', words: ['bored', 'boring', 'dull', 'nothing to do', 'something to do', 'restless', 'same old'] },
+  cold: { gloss: 'feels too cold', words: ['cold', 'colder', 'freezing', 'chilly', 'chilled', 'shivering', 'blanket', 'warm'] },
+  hot: { gloss: 'feels too hot', words: ['hot', 'hotter', 'warm', 'boiling', 'roasting', 'sweating', 'sweaty', 'sauna', 'heat', 'stuffy', 'cool', 'fan', 'window'] },
+  hungry: { gloss: 'is hungry', words: ['hungry', 'starving', 'peckish', 'eat', 'food', 'snack', 'meal'] },
+  thirsty: { gloss: 'is thirsty', words: ['thirsty', 'parched', 'drink', 'water', 'tea', 'juice'] },
+};

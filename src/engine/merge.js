@@ -1,6 +1,10 @@
 // Combines model replies with instant ones so there are always three cards.
 
-const key = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+// Filler words do not make a different sentence: "I'm feeling too hot." and
+// "I'm too hot." would waste one of only three cards.
+const FILLER = new Set(['feeling', 'feel', 'really', 'so', 'very', 'just', 'here', 'now', 'right', 'a', 'bit', 'little', 'today']);
+const key = (t) => t.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ')
+  .split(/\s+/).filter((w) => w && !FILLER.has(w)).join(' ');
 
 export function mergeReplies(aiReplies, instantReplies) {
   const out = [];

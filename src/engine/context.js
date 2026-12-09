@@ -3,6 +3,8 @@
 // Kept short on purpose: every prompt word costs time on a small device, and
 // three numbered lines are far fewer tokens to generate than JSON.
 
+import { FEELINGS } from './vocab.js';
+
 const HISTORY_LINES = 4;
 
 export function buildMessages({ profile = {}, partner = null, heard = '', hints = [], history = [] }) {
@@ -39,6 +41,11 @@ export function buildMessages({ profile = {}, partner = null, heard = '', hints 
     user.push(`Nobody has spoken yet: ${name} wants to start the conversation.`);
   }
   user.push(hints.length ? `Hint words: ${hints.join(', ')}.` : 'No hint words: suggest the most likely replies.');
+  // Feelings are about the speaker, and "hot" means the room, not flirting.
+  const felt = hints.map((h) => String(h).toLowerCase()).filter((h) => FEELINGS[h]);
+  if (felt.length) {
+    user.push(`Feelings are ${name}'s own: ${name} ${felt.map((h) => FEELINGS[h].gloss).join(' and ')}. Say it as "I'm ...", never ask the other person about it.${felt.some((h) => h === 'hot' || h === 'cold') ? ' Hot and cold mean the room temperature.' : ''}`);
+  }
 
   // One worked example (with two hints): small models copy the shape of a
   // good answer far better than they follow abstract rules.

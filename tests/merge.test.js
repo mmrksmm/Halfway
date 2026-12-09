@@ -23,3 +23,9 @@ test('merge: too few AI replies are topped up from instant ones without duplicat
 test('merge: no AI replies means the instant ones are kept', () => {
   assert.deepEqual(mergeReplies([], fb).map((r) => r.source), ['instant', 'instant', 'instant']);
 });
+
+test('merge: sentences that differ only in filler words count as one', () => {
+  const out = mergeReplies([{ tone: 'Direct', text: "I'm feeling too hot." }, { tone: 'Softer', text: "I'm bored here." }],
+    [{ tone: 'Direct', text: "I'm too hot." }, { tone: 'Softer', text: 'Could we open a window, please?' }]);
+  assert.deepEqual(out.map((r) => r.text), ["I'm feeling too hot.", "I'm bored here.", 'Could we open a window, please?']);
+});
