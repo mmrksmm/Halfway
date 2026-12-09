@@ -79,118 +79,189 @@ function trio(direct, softer, mine, profile) {
 const list = (items, joiner) =>
   items.length <= 1 ? items[0] || '' : `${items.slice(0, -1).join(', ')} ${joiner} ${items.at(-1)}`;
 
-// Builds one core sentence trio from the most important hint group, then adds
-// short clauses for any other content hints, so every reply uses every hint.
+// Every hint group adds its own short clause (feelings, body, what to do,
+// things, where, who), so no hint is ever silently dropped, and the three
+// replies are built from the same clauses in three tones.
+const FEEL_ADJ = {
+  good: 'good', tired: 'tired', happy: 'happy', sad: 'sad', scared: 'scared', bored: 'bored',
+  cold: 'cold', hot: 'too hot', hungry: 'hungry', thirsty: 'thirsty',
+};
+// Things that are switched on or opened, not handed over: "I want the window." is not English.
+const THING_ASK = {
+  window: ['Open the window, please.', 'Could we open the window, please?', 'Let some air in'],
+  tv: ['Put the TV on, please.', 'Could we put the TV on, please?', "Let's see what's on TV"],
+  music: ['Put some music on, please.', 'Could we put some music on, please?', 'Some music would be lovely'],
+  light: ['Turn the light on, please.', 'Could you turn the light on, please?', "It's dark in here"],
+  door: ['Close the door, please.', 'Could you close the door, please?', 'Shut that door'],
+};
+const PERSON_REF = { doctor: 'the doctor', nurse: 'the nurse', friend: 'my friend' };
+// eat + food -> "I want to eat some food", but never "eat my glasses".
+const OBJECT_ACTIONS = {
+  eat: new Set(['food', 'soup', 'bread', 'cake', 'fish']),
+  drink: new Set(['water', 'tea', 'coffee', 'juice', 'milk']),
+  watch: new Set(['tv']),
+};
+// Clauses that a cheerful personal saying ("no worries") fits after.
+const SAYING_OK = new Set(['things', 'place', 'talk', 'watch', 'eat', 'drink', 'good', 'happy', 'you']);
+
+function feelingClause(feelings) {
+  if (feelings.length === 1 && FEELING_PHRASE[feelings[0]]) return [...FEELING_PHRASE[feelings[0]]];
+  const bad = feelings.includes('bad');
+  const adjs = feelings.filter((f) => f !== 'bad').map((f) => FEEL_ADJ[f] || f);
+  if (!adjs.length) return [...FEELING_PHRASE.bad];
+  const base = list(adjs, 'and');
+  const asks = feelings.map((f) => FEELING_PHRASE[f]?.[1]).filter((x) => x && /^Could/.test(x));
+  return [
+    `${bad ? "I don't feel well. " : ''}I'm ${base}.`,
+    // The softer card asks for what would help ("Could I have a drink?").
+    `${bad ? "I'm not feeling great. " : ''}${asks.length ? `I'm ${base}. ${asks.slice(0, 2).join(' ')}`
+      : feelings.some((f) => NEGATIVE_FEELINGS.has(f)) ? `I'm a bit ${base}. Could you stay with me for a while?` : `I'm ${base}, thank you.`}`,
+    bad ? `Not great. ${cap(base)}, too` : `Honestly? ${cap(base)}`,
+  ];
+}
+
+function bodyClause(body, feeling, aboutNight, first) {
+  const b = list(body, 'and');
+  const many = body.length > 1 || body[0] === 'eyes';
+  if (feeling === 'good') {
+    return [`My ${b} ${many ? 'feel' : 'feels'} better.`, `My ${b} ${many ? 'are' : 'is'} a little better today.`, `My ${b} ${many ? 'are' : 'is'} behaving today`];
+  }
+  return [
+    aboutNight ? `${first ? 'Badly. ' : ''}My ${b} hurt all night.` : `My ${b} ${many ? 'hurt' : 'hurts'}.`,
+    aboutNight ? `${first ? 'Not so well, my' : 'My'} ${b} kept aching.` : `My ${b} ${many ? 'are' : 'is'} aching a bit.`,
+    `My ${b} ${many ? 'are' : 'is'} giving me trouble again`,
+  ];
+}
+
+function thingsClause(things) {
+  const items = things.map(withArticle);
+  if (items.length > 1 && things.every((t) => DRINKS_AND_FOOD.has(t))) {
+    // Coffee + tea: most likely a choice.
+    return [`I'd like ${list(items, 'or')}.`, `Could I have ${list(items, 'or')}, please?`, `${cap(list(things, 'or'))}, either is great`];
+  }
+  if (items.length > 1) {
+    return [`I need ${list(items, 'and')}.`, `Could I have ${list(items, 'and')}, please?`, `${cap(list(items, 'and'))} would be great`];
+  }
+  return [`I want ${items[0]}.`, `Could I have ${items[0]}, please?`, `${cap(items[0])} would be great right now`];
+}
+
 function fromHints(hints, heard, partner, profile) {
   const by = { feelings: [], body: [], actions: [], people: [], places: [], things: [] };
   for (const h of hints) {
     const cat = categoryOf(h, profile, partner);
     const word = cat === 'people' ? h : h.toLowerCase();
-    (by[cat === 'other' ? 'things' : cat]).push(word); // unknown typed words are usually things
+    const group = by[cat === 'other' ? 'things' : cat]; // unknown typed words are usually things
+    if (!group.includes(word)) group.push(word);
   }
-  const feeling = by.feelings[0];
-  const action = by.actions[0];
-  const place = by.places[0];
-  const names = by.people.filter((p) => !['you', 'me'].includes(p.toLowerCase()));
-  const withYou = by.people.some((p) => p.toLowerCase() === 'you');
   const aboutNight = /sleep|night/i.test(heard);
-  const covered = new Set();
-  let core;
-  // The person's cheerful saying ("no worries") does not belong on pain or bad news.
-  let sayingFits = !NEGATIVE_FEELINGS.has(feeling);
+  const names = by.people.filter((p) => !['you', 'me'].includes(p.toLowerCase())).map((p) => PERSON_REF[p.toLowerCase()] || p);
+  const withYou = by.people.some((p) => p.toLowerCase() === 'you');
+  const others = hints.filter((h) => !['want', 'me', 'you'].includes(String(h).toLowerCase())).length;
+  const actions = by.actions.filter((a) => a !== 'want' || !others);
+  let things = [...by.things];
+  const place = by.places[0];
+  // shop + kitchen: a choice of where to go.
+  const whereAll = by.places.map((p) => PLACE_PHRASE[p] || `to the ${p}`);
+  const clauses = []; // [kind, [direct, softer, mine]]
 
+  // Feelings and body. "bad"/"good" with a body part are said by the body clause.
+  let feelings = by.feelings;
   if (by.body.length) {
-    covered.add('body');
-    if (feeling !== 'good') sayingFits = false;
-    const b = list(by.body, 'and');
-    const many = by.body.length > 1;
-    if (feeling === 'good') {
-      core = [`My ${b} ${many ? 'feel' : 'feels'} better.`, `My ${b} ${many ? 'are' : 'is'} a little better today.`, `My ${b} ${many ? 'are' : 'is'} behaving today`];
-    } else {
-      core = [
-        aboutNight ? `Badly. My ${b} hurt all night.` : `My ${b} ${many ? 'hurt' : 'hurts'}.`,
-        aboutNight ? `Not so well, my ${b} kept aching.` : `My ${b} ${many ? 'are' : 'is'} aching a bit.`,
-        `My ${b} ${many ? 'are' : 'is'} giving me trouble again`,
-      ];
-    }
-  } else if (by.things.length) {
-    covered.add('things');
-    const items = by.things.map(withArticle);
-    const prefix = feeling && feeling !== 'good' && feeling !== 'bad' ? `I'm ${feeling}. ` : '';
-    if (names.length) {
-      covered.add('names');
-      const n = list(names, 'or');
-      core = [`${prefix}${n}, I want ${list(items, 'and')}.`, `Could ${n} bring me ${list(items, 'or')}, please?`, `${n}, ${list(items, 'or')} would be great`];
-    } else if (items.length > 1 && by.things.every((t) => DRINKS_AND_FOOD.has(t))) {
-      // Coffee + tea: most likely a choice.
-      core = [`${prefix}I'd like ${list(items, 'or')}.`, `Could I have ${list(items, 'or')}, please?`, `${cap(list(by.things, 'or'))}, either is great`];
-    } else if (items.length > 1) {
-      core = [`${prefix}I need ${list(items, 'and')}.`, `Could I have ${list(items, 'and')}, please?`, `${cap(list(items, 'and'))} would be great`];
-    } else {
-      core = [`${prefix}I want ${items[0]}.`, `Could I have ${items[0]}, please?`, `${cap(items[0])} would be great right now`];
-    }
-  } else if (place) {
-    covered.add('place');
-    const company = names.length ? ` with ${list(names, 'and')}` : withYou ? ' with you' : '';
-    if (names.length) covered.add('names');
-    if (action && PLACE_ACTIONS.has(action)) {
-      // eat + kitchen -> "I want to eat in the kitchen."
-      const at = PLACE_AT[place] || `in the ${place}`;
-      core = [`I want to ${action} ${at}${company}.`, `Could I ${action} ${at}${company}, please?`, `Let's ${action} ${at}${company}`];
-    } else {
-      const where = PLACE_PHRASE[place] || `to the ${place}`;
-      core = [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${company}`];
-    }
-  } else if (action && names.length && ['call', 'talk', 'help'].includes(action)) {
-    covered.add('names');
-    const n = list(names, 'or');
-    core = action === 'call'
-      ? [`Please call ${n}.`, `Could you call ${n} for me, please?`, `Get ${n} on the phone`]
-      : action === 'talk'
-        ? [`I want to talk to ${n}.`, `Can I talk to ${n}, please?`, `I need a word with ${n}`]
-        : [`I need ${n} to help me.`, `Could ${n} help me, please?`, `${n}, give me a hand`];
-  } else if (action && ACTION_PHRASE[action]) {
-    const [a, b, c] = ACTION_PHRASE[action];
-    core = feeling ? [`I'm ${feeling}. ${a}`, b, c] : [a, b, c];
-  } else if (feeling && FEELING_PHRASE[feeling]) {
-    sayingFits = false; // feelings speak for themselves
-    core = [...FEELING_PHRASE[feeling]];
-  } else if (names.length) {
-    covered.add('names');
-    sayingFits = false;
-    const n = list(names, 'and');
-    core = [`I want to see ${n}.`, `Could you call ${n} for me, please?`, `Where's ${n} got to?`];
-  } else if (withYou) {
-    core = ['I love you.', 'Thank you for being here.', "You're the best"];
-  } else {
-    const words = hints.join(' ');
-    core = [`${words}.`, `I mean: ${words}.`, `${words}, you know`];
+    const tone = feelings.includes('good') ? 'good' : 'bad';
+    feelings = feelings.filter((f) => f !== 'good' && f !== 'bad');
+    if (feelings.length) clauses.push([feelings.length === 1 ? feelings[0] : 'feeling', feelingClause(feelings)]);
+    clauses.push([tone === 'good' ? 'good' : 'body', bodyClause(by.body, tone, aboutNight, !clauses.length)]);
+  } else if (feelings.length) {
+    clauses.push([feelings.length === 1 ? feelings[0] : 'feeling', feelingClause(feelings)]);
   }
 
-  // Extra clauses for hint groups the core sentence did not use.
-  const extra = [[], [], []];
-  if (by.things.length && !covered.has('things')) {
-    const it = list(by.things.map(withArticle), 'and');
-    extra[0].push(`I need ${it}.`);
-    extra[1].push(`Could I have ${it}, please?`);
-    extra[2].push(`${cap(it)}, please.`);
+  // What to do, joined with where or what when they belong together.
+  let placeUsed = false;
+  let namesUsed = false;
+  // Nobody goes to bed or the bathroom "with the nurse" in a sentence like this.
+  const private_ = place === 'bed' || place === 'bathroom';
+  const company = private_ ? '' : names.length ? ` with ${list(names, 'and')}` : withYou ? ' with you' : '';
+  for (const action of actions) {
+    if (place && !placeUsed && (action === 'go' || (PLACE_ACTIONS.has(action) && action !== 'watch'))) {
+      placeUsed = true;
+      namesUsed = !!names.length && !private_;
+      if (action === 'go') {
+        const where = list(whereAll, 'or');
+        clauses.push(['place', [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${withYou && !names.length && !private_ ? ' together' : company}`]]);
+      } else {
+        const at = PLACE_AT[place] || `in the ${place}`;
+        clauses.push([action, [`I want to ${action} ${at}${company}.`, `Could I ${action} ${at}${company}, please?`, `Let's ${action} ${at}${withYou && !names.length && !private_ ? ' together' : company}`]]);
+      }
+    } else if (names.length && !namesUsed && ['call', 'talk', 'help'].includes(action)) {
+      namesUsed = true;
+      const n = list(names, 'or');
+      clauses.push([action, action === 'call'
+        ? [`Please call ${n}.`, `Could you call ${n} for me, please?`, `Get ${n} on the phone`]
+        : action === 'talk'
+          ? [`I want to talk to ${n}.`, `Can I talk to ${n}, please?`, `I need a word with ${n}`]
+          : [`I need ${n} to help me.`, `Could ${n} help me, please?`, `${cap(n)}, give me a hand`]]);
+    } else if (OBJECT_ACTIONS[action] && things.some((t) => OBJECT_ACTIONS[action].has(t.toLowerCase()))) {
+      // drink + water -> "I want to drink some water."
+      const fit = things.filter((t) => OBJECT_ACTIONS[action].has(t.toLowerCase()));
+      const items = list(fit.map((t) => (action === 'watch' ? 'TV' : withArticle(t))), 'or');
+      things = things.filter((t) => !fit.includes(t));
+      clauses.push([action, [`I want to ${action} ${items}.`, `Could I ${action} ${items}, please?`, `Let's ${action} ${items}`]]);
+    } else if (ACTION_PHRASE[action]) {
+      clauses.push([action, [...ACTION_PHRASE[action]]]);
+    }
   }
-  if (place && !covered.has('place')) {
-    const where = PLACE_PHRASE[place] || `to the ${place}`;
-    [0, 1, 2].forEach((i) => extra[i].push(`Let's go ${where}.`));
+
+  // Things that are switched on or opened, then everything else together.
+  const asks = things.filter((t) => THING_ASK[t.toLowerCase()]);
+  for (const t of asks) clauses.push(['things', [...THING_ASK[t.toLowerCase()]]]);
+  const rest = things.filter((t) => !THING_ASK[t.toLowerCase()]);
+  if (rest.length) {
+    if (names.length && !namesUsed && names.every((n) => !/^(the|my) /.test(n))) {
+      namesUsed = true;
+      const n = list(names, 'or');
+      const items = rest.map(withArticle);
+      clauses.push(['things', [`${cap(n)}, I need ${list(items, 'and')}.`, `${cap(n)}, could I have ${list(items, 'or')}, please?`, `${cap(n)}, ${list(items, 'or')} would be great`]]);
+    } else {
+      clauses.push(['things', thingsClause(rest)]);
+    }
   }
-  if (names.length && !covered.has('names')) {
+
+  if (place && !placeUsed) {
+    namesUsed = namesUsed || (!!names.length && !private_);
+    const where = list(whereAll, 'or');
+    clauses.push(['place', [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${withYou && !names.length && !private_ ? ' together' : company}`]]);
+  }
+
+  if (names.length && !namesUsed) {
     const n = list(names, 'or');
-    extra[0].push(`Please call ${n}.`);
-    extra[1].push(`Could you tell ${n}?`);
-    extra[2].push(`Get ${n}.`);
+    clauses.push(clauses.length
+      ? ['people', [`Please call ${n}.`, `Could you tell ${n}, please?`, `Get ${n}`]]
+      : ['people', [`I want to see ${list(names, 'and')}.`, `Could you call ${n} for me, please?`, `Where's ${n} got to?`]]);
   }
-  // The personal saying goes on the core sentence, before any extra clause.
-  const join = (base, i) => (extra[i].length ? `${base} ${extra[i].join(' ')}` : base);
+
+  if (!clauses.length) {
+    if (withYou) clauses.push(['you', ['I love you.', 'Thank you for being here.', "You're the best"]]);
+    else if (by.actions.includes('want')) clauses.push(['want', [...ACTION_PHRASE.want]]);
+    else {
+      const words = hints.join(' ');
+      clauses.push(['other', [`${words}.`, `I mean: ${words}.`, `${words}, you know`]]);
+    }
+  }
+
+  // "Could we open a window?" next to "Could we open the window?": when a
+  // feeling is not alone, its softer form just names the feeling.
+  if (clauses.length > 1) {
+    for (const c of clauses) {
+      if (['hot', 'cold', 'hungry', 'thirsty', 'tired', 'bored'].includes(c[0])) c[1] = [c[1][0], `I'm a bit ${FEEL_ADJ[c[0]]}.`, c[1][2]];
+    }
+  }
+  const sayingFits = clauses.every(([kind]) => SAYING_OK.has(kind));
+  const make = (i) => clauses.map(([, trio3]) => finish(trio3[i])).join(' ');
+  const mine = make(2);
   return [
-    { tone: 'Direct', text: join(finish(core[0]), 0) },
-    { tone: 'Softer', text: join(finish(core[1]), 1) },
-    { tone: 'Like me', text: join(personal(core[2], sayingFits ? profile : null), 2) },
+    { tone: 'Direct', text: make(0) },
+    { tone: 'Softer', text: make(1) },
+    { tone: 'Like me', text: sayingFits ? personal(mine, profile) : mine },
   ];
 }
 

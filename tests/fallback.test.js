@@ -106,3 +106,54 @@ test('fallback: every reply is a full sentence ending in punctuation', () => {
     assert.match(r.text, /[.!?]$/, 'punctuated');
   });
 });
+
+test('fallback: no hint is dropped, whatever the mix', () => {
+  const people = { ...profile, people: [{ name: 'Max' }] };
+  const cases = [
+    [['bad', 'bored'], [/well|bad|great/i, /bored/i]],
+    [['bored', 'thirsty'], [/bored/i, /thirsty/i]],
+    [['shop', 'tired', 'cold'], [/shop/i, /tired|wiped/i, /cold|freezing/i]],
+    [['food', 'rest'], [/food/i, /rest|break|time out/i]],
+    [['stop', 'music', 'back'], [/stop|hold on/i, /music/i, /back/i]],
+    [['help', 'thirsty', 'go'], [/help|hand/i, /thirsty|drink/i, /go|out of here/i]],
+    [['shop', 'kitchen'], [/shop/i, /kitchen/i]],
+  ];
+  for (const [hints, needs] of cases) {
+    for (const t of texts(suggestReplies({ hints, heard: '', partner: anna, profile: people }))) {
+      for (const re of needs) assert.match(t, re, `[${hints}] "${t}"`);
+    }
+  }
+});
+
+test('fallback: nonsense pairings never come out ("eat my glasses", "want the window")', () => {
+  const all = [['glasses', 'eat'], ['watch', 'glasses'], ['window'], ['TV'], ['music', 'doctor'], ['bed', 'friend'], ['eyes']]
+    .flatMap((hints) => texts(suggestReplies({ hints, heard: '', partner: anna, profile })));
+  for (const t of all) {
+    assert.ok(!/eat my glasses|watch my glasses|want the window|want the TV|Could doctor|bed with|eyes (is|hurts)/i.test(t), t);
+  }
+});
+
+test('fallback: a cheerful saying never follows a request for help or to stop', () => {
+  for (const hints of [['stop'], ['help'], ['call'], ['go']]) {
+    const mine = suggestReplies({ hints, heard: '', partner: anna, profile }).find((r) => r.tone === 'Like me');
+    assert.ok(!/no worries/i.test(mine.text), `${hints}: ${mine.text}`);
+  }
+});
+
+test('fallback: the same request is not made twice in one reply', () => {
+  for (const hints of [['hot', 'window'], ['cold', 'blanket'], ['thirsty', 'water'], ['tired', 'rest']]) {
+    for (const t of texts(suggestReplies({ hints, heard: '', partner: anna, profile }))) {
+      const asks = t.match(/could (we|i|you)[^?]*\?/gi) || [];
+      assert.ok(asks.length <= 1 || new Set(asks).size === asks.length, `${hints}: ${t}`);
+      assert.ok((t.match(/window/gi) || []).length <= 1 && (t.match(/blanket/gi) || []).length <= 1, `${hints}: ${t}`);
+    }
+  }
+});
+
+test('fallback: two feelings give three clearly different cards', () => {
+  for (const hints of [['bored', 'thirsty'], ['sad', 'scared'], ['hot', 'bored']]) {
+    const t = texts(suggestReplies({ hints, heard: '', partner: anna, profile }));
+    const key = (x) => x.toLowerCase().replace(/feeling|a bit|to be honest|honestly/g, '').replace(/[^a-z]/g, '');
+    assert.equal(new Set(t.map(key)).size, 3, t.join(' | '));
+  }
+});

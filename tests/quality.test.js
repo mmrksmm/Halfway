@@ -72,7 +72,7 @@ test('quality: a feeling hint must be expressed, in its own word or a close one'
     r('Well, I think we could spice things up a bit.', "It's like a sauna, and I'm bored.", 'Too warm. Nothing to do.', "I'm hot."),
     { heard: '', hints: ['hot', 'bored'] },
   );
-  assert.deepEqual(texts(out), ["It's like a sauna, and I'm bored.", 'Too warm. Nothing to do.', "I'm hot."]);
+  assert.deepEqual(texts(out), ["It's like a sauna, and I'm bored.", 'Too warm. Nothing to do.']);
 });
 
 test('quality: drops a line cut off mid-sentence', () => {
@@ -109,4 +109,45 @@ test('quality: "heated" is not a way to say the room is hot', () => {
 test('quality: drops replies with notes in brackets', () => {
   const out = filterReplies(r("I'm feeling too hot (temperature).", "I'm too hot."), { heard: '', hints: ['hot'] });
   assert.deepEqual(texts(out), ["I'm too hot."]);
+});
+
+// Real replies for Anna + "bored, thirsty".
+test('quality: every feeling must be in the reply, no continuations, no pet names', () => {
+  const out = filterReplies(r("I'm bored, Anna.", "And I'm thirsty, too, darling.", "I'm bored and thirsty.", 'Bored. Could I have a drink?'), {
+    heard: '', hints: ['bored', 'thirsty'], profile: { name: 'Daniel', sayings: ['no worries'] },
+  });
+  assert.deepEqual(texts(out), ["I'm bored and thirsty.", 'Bored. Could I have a drink?']);
+});
+
+// Real replies from random hint combinations (Dec 2026).
+test('quality: drops assistant talk, quizzing the other person and talk about their things', () => {
+  const cases = [
+    [['bathroom'], "I'm sorry, but I don't have any information about the bathroom yet."],
+    [['bathroom'], "Can you tell me what's in the bathroom?"],
+    [['help'], 'Can you give me any advice?'],
+    [['home', 'go'], 'Go to your home, Anna.'],
+    [['talk'], 'What game did you watch last night?'],
+    [['drink'], 'I need to drink, too.'],
+    [['drink'], 'Drink or have a drink?'],
+    [['go', 'coffee'], 'What about you? Coffee?'],
+    [['water', 'throat'], 'A little. Could you please give me some soup or water for my throat?'],
+    [['help'], "I'd be happy to help."],
+  ];
+  for (const [hints, text] of cases) {
+    assert.equal(filterReplies(r(text), { heard: '', hints }).length, 0, `kept "${text}" for [${hints}]`);
+  }
+});
+
+test('quality: action hints count too, and requests stay allowed', () => {
+  assert.equal(filterReplies(r('I need a rest.'), { heard: '', hints: ['help'] }).length, 0);
+  assert.equal(filterReplies(r('Could you help me, please?'), { heard: '', hints: ['help'] }).length, 1);
+  assert.equal(filterReplies(r('Can we go home now?'), { heard: '', hints: ['home', 'go'] }).length, 1);
+});
+
+test('quality: drops talk about the other person, keeps requests and warm phrases', () => {
+  const bad = ['Can I help you today?', 'I suggest you watch the news.', 'I wonder if you enjoy eating.', 'Drink lots of water, then tea.',
+    'That is great to hear! A film?', 'I feel cold inside too.'];
+  for (const text of bad) assert.equal(filterReplies(r(text), { heard: '', hints: [] }).length, 0, `kept "${text}"`);
+  const good = ['Could you help me, please?', 'Thank you for the tea.', 'I want to sit with you.', 'Yes, I took my medicine.'];
+  for (const text of good) assert.equal(filterReplies(r(text), { heard: '', hints: [] }).length, 1, `dropped "${text}"`);
 });
