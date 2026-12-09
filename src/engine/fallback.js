@@ -42,7 +42,14 @@ const ACTION_PHRASE = {
 };
 const NEGATIVE_FEELINGS = new Set(['bad', 'sad', 'scared', 'tired', 'cold', 'hot', 'bored']);
 const DRINKS_AND_FOOD = new Set(['water', 'tea', 'coffee', 'juice', 'milk', 'soup', 'food', 'fish', 'bread', 'cake']);
-const PLACE_ACTIONS = new Set(['eat', 'drink', 'sleep', 'rest', 'watch', 'talk']);
+// Where each action makes sense: "eat in the garden", never "sleep in the shop".
+const ACTION_PLACES = {
+  eat: new Set(['home', 'outside', 'bed', 'garden', 'kitchen']),
+  drink: new Set(['home', 'outside', 'bed', 'garden', 'kitchen']),
+  sleep: new Set(['home', 'garden', 'outside']),
+  rest: new Set(['home', 'garden', 'outside']),
+  talk: new Set(['home', 'outside', 'garden', 'kitchen']),
+};
 const PLACE_AT = { outside: 'outside', home: 'at home', bed: 'in bed', garden: 'in the garden', kitchen: 'in the kitchen' };
 const YES_NO_START = /^(do|did|does|are|is|was|were|can|could|would|will|have|has|had|should|shall|may|want|need)\b/i;
 
@@ -115,7 +122,7 @@ function feelingClause(feelings) {
     `${bad ? "I don't feel well. " : ''}I'm ${base}.`,
     // The softer card asks for what would help ("Could I have a drink?").
     `${bad ? "I'm not feeling great. " : ''}${asks.length ? `I'm ${base}. ${asks.slice(0, 2).join(' ')}`
-      : feelings.some((f) => NEGATIVE_FEELINGS.has(f)) ? `I'm a bit ${base}. Could you stay with me for a while?` : `I'm ${base}, thank you.`}`,
+      : feelings.some((f) => NEGATIVE_FEELINGS.has(f)) ? `I'm ${feelings.includes('happy') ? '' : 'a bit '}${base}. Could you stay with me for a while?` : `I'm ${base}, thank you.`}`,
     bad ? `Not great. ${cap(base)}, too` : `Honestly? ${cap(base)}`,
   ];
 }
@@ -165,7 +172,8 @@ function fromHints(hints, heard, partner, profile) {
   const clauses = []; // [kind, [direct, softer, mine]]
 
   // Feelings and body. "bad"/"good" with a body part are said by the body clause.
-  let feelings = by.feelings;
+  // "good" next to a real feeling ("good + hot") adds nothing but confusion.
+  let feelings = by.feelings.length > 1 ? by.feelings.filter((f) => f !== 'good') : by.feelings;
   if (by.body.length) {
     const tone = feelings.includes('good') ? 'good' : 'bad';
     feelings = feelings.filter((f) => f !== 'good' && f !== 'bad');
@@ -181,13 +189,71 @@ function fromHints(hints, heard, partner, profile) {
   // Nobody goes to bed or the bathroom "with the nurse" in a sentence like this.
   const private_ = place === 'bed' || place === 'bathroom';
   const company = private_ ? '' : names.length ? ` with ${list(names, 'and')}` : withYou ? ' with you' : '';
-  for (const action of actions) {
-    if (place && !placeUsed && (action === 'go' || (PLACE_ACTIONS.has(action) && action !== 'watch'))) {
+  // Two actions that make one idea: sleep + go is "I want to go to bed",
+  // not "I want to sleep. I want to go."
+  let todo = [...actions];
+  const has = (a) => todo.includes(a);
+  const take = (...a) => { todo = todo.filter((x) => !a.includes(x)); };
+  const objectFor = (a) => (OBJECT_ACTIONS[a] ? things.filter((t) => OBJECT_ACTIONS[a].has(t.toLowerCase())) : []);
+  if (has('go') && !place) {
+    if (has('sleep')) {
+      take('go', 'sleep');
+      clauses.push(['sleep', ['I want to go to bed.', 'Can I go to bed now, please?', "I'm ready for bed"]]);
+    } else if (has('rest')) {
+      take('go', 'rest');
+      clauses.push(['rest', ['I want to go and lie down.', 'Could I go and lie down, please?', 'Time for a lie-down']]);
+    } else {
+      const other = todo.find((a) => a !== 'go' && a !== 'want' && ['eat', 'drink', 'watch', 'talk', 'help', 'call', 'stop'].includes(a) && !objectFor(a).length);
+      if (other === 'help') {
+        take('go', 'help');
+        clauses.push(['help', ['Help me go, please.', 'Could you help me get going, please?', 'Give me a hand, I want to go']]);
+      } else if (other === 'stop') {
+        take('go', 'stop');
+        clauses.push(['stop', ["Let's stop and go now.", 'Could we stop and go now, please?', "That's enough, let's go"]]);
+      } else if (other) {
+        take('go', other);
+        const what = { watch: 'watch TV', call: 'make a call', drink: 'get a drink', eat: 'eat' }[other] || other;
+        clauses.push([other, [`I want to go and ${what}.`, `Can we go and ${what}, please?`, `Let's go and ${what}`]]);
+      }
+    }
+  }
+  if (has('eat') && has('drink') && !objectFor('eat').length && !objectFor('drink').length) {
+    take('eat', 'drink');
+    clauses.push(['eat', ['I want something to eat and drink.', 'Could I have something to eat and drink, please?', "I'm starving and parched"]]);
+  }
+  if (has('sleep') && has('rest')) {
+    take('rest');
+  }
+  if (has('stop') && (has('rest') || has('sleep'))) {
+    const r = has('rest') ? 'rest' : 'sleep';
+    take('stop', r);
+    clauses.push(['stop', [`Let's stop. I need to ${r}.`, `Could we stop so I can ${r}, please?`, `That's enough for now, I need to ${r}`]]);
+  }
+  if (has('help') && has('call') && !names.length) {
+    take('help', 'call');
+    clauses.push(['help', ['I need help. Please call someone.', 'Could you call someone to help me, please?', 'Get someone to help me']]);
+  }
+  // "Stop" comes first: it is the most urgent thing in the sentence.
+  todo.sort((a, b) => (b === 'stop') - (a === 'stop'));
+  // Going somewhere. Bed and the bathroom are said plainly, without "Let's".
+  const goClause = () => {
+    if (by.places.length === 1 && place === 'bed') return ['private', ['I want to go to bed.', 'Could you help me to bed, please?', 'Time for bed']];
+    if (by.places.length === 1 && place === 'bathroom') return ['private', ['I need the bathroom.', 'Could you take me to the bathroom, please?', 'I need the loo']];
+    const where = list(whereAll, 'or');
+    return ['place', [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${withYou && !names.length && !private_ ? ' together' : company}`]];
+  };
+  for (const action of todo) {
+    const sensible = place && (ACTION_PLACES[action]?.has(place) || ((action === 'sleep' || action === 'rest') && place === 'bed'));
+    if (place && !placeUsed && action === 'help') {
+      // help + bathroom -> "Could you help me get to the bathroom?"
+      placeUsed = true;
+      const to = list(whereAll, 'or');
+      clauses.push(['help', [`I need help getting ${to}.`, `Could you help me get ${to}, please?`, `Give me a hand getting ${to}`]]);
+    } else if (place && !placeUsed && (action === 'go' || sensible)) {
       placeUsed = true;
       namesUsed = !!names.length && !private_;
-      if (action === 'go') {
-        const where = list(whereAll, 'or');
-        clauses.push(['place', [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${withYou && !names.length && !private_ ? ' together' : company}`]]);
+      if (action === 'go' || ((action === 'sleep' || action === 'rest') && place === 'bed')) {
+        clauses.push(goClause());
       } else {
         const at = PLACE_AT[place] || `in the ${place}`;
         clauses.push([action, [`I want to ${action} ${at}${company}.`, `Could I ${action} ${at}${company}, please?`, `Let's ${action} ${at}${withYou && !names.length && !private_ ? ' together' : company}`]]);
@@ -200,6 +266,15 @@ function fromHints(hints, heard, partner, profile) {
         : action === 'talk'
           ? [`I want to talk to ${n}.`, `Can I talk to ${n}, please?`, `I need a word with ${n}`]
           : [`I need ${n} to help me.`, `Could ${n} help me, please?`, `${cap(n)}, give me a hand`]]);
+    } else if (action === 'help' && things.length && !names.length && !things.some((t) => t.toLowerCase() === 'music')) {
+      // help + phone -> "Could you help me with my phone?"; help + water -> "Could you get me some water?"
+      const food = things.every((t) => DRINKS_AND_FOOD.has(t.toLowerCase()));
+      const items = things.map((t) => (t.toLowerCase() === 'medicine' ? 'my medicine' : t.toLowerCase() === 'tv' ? 'the TV' : withArticle(t)));
+      const it = list(items, 'and');
+      things = [];
+      clauses.push(['help', food
+        ? [`Please get me ${it}.`, `Could you get me ${it}, please?`, `Grab me ${it}`]
+        : [`I need help with ${it}.`, `Could you help me with ${it}, please?`, `Give me a hand with ${it}`]]);
     } else if (OBJECT_ACTIONS[action] && things.some((t) => OBJECT_ACTIONS[action].has(t.toLowerCase()))) {
       // drink + water -> "I want to drink some water."
       const fit = things.filter((t) => OBJECT_ACTIONS[action].has(t.toLowerCase()));
@@ -228,8 +303,7 @@ function fromHints(hints, heard, partner, profile) {
 
   if (place && !placeUsed) {
     namesUsed = namesUsed || (!!names.length && !private_);
-    const where = list(whereAll, 'or');
-    clauses.push(['place', [`I want to go ${where}${company}.`, `Can we go ${where}${company}, please?`, `Let's go ${where}${withYou && !names.length && !private_ ? ' together' : company}`]]);
+    clauses.push(goClause());
   }
 
   if (names.length && !namesUsed) {

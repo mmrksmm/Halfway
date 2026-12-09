@@ -157,3 +157,24 @@ test('fallback: two feelings give three clearly different cards', () => {
     assert.equal(new Set(t.map(key)).size, 3, t.join(' | '));
   }
 });
+
+test('fallback: two actions that make one idea become one sentence', () => {
+  const say = (hints) => texts(suggestReplies({ hints, heard: '', partner: anna, profile }));
+  assert.equal(say(['sleep', 'go'])[0], 'I want to go to bed.');
+  assert.equal(say(['go', 'sleep'])[0], 'I want to go to bed.');
+  assert.equal(say(['eat', 'drink'])[0], 'I want something to eat and drink.');
+  assert.equal(say(['go', 'drink'])[0], 'I want to go and get a drink.');
+  assert.match(say(['call', 'stop'])[0], /^Stop/);
+  for (const t of say(['go', 'help'])) assert.ok(!/go and help/i.test(t), t);
+});
+
+test('fallback: actions only happen where they make sense, and none is lost', () => {
+  const say = (hints) => texts(suggestReplies({ hints, heard: '', partner: anna, profile }));
+  assert.equal(say(['eat', 'bed'])[0], 'I want to eat in bed.');
+  assert.equal(say(['sleep', 'bed'])[0], 'I want to go to bed.');
+  assert.equal(say(['help', 'bathroom'])[1], 'Could you help me get to the bathroom, please?');
+  for (const t of [...say(['sleep', 'shop']), ...say(['drink', 'bathroom']), ...say(['eat', 'shop'])]) {
+    assert.ok(!/(sleep|drink|eat) in the (shop|bathroom)/i.test(t), t);
+  }
+  for (const t of say(['bathroom'])) assert.ok(!/let's|no worries/i.test(t), t);
+});
