@@ -61,7 +61,7 @@ Cross-Origin-Embedder-Policy: credentialless
 | `src/voice/` | Kokoro voice worker, audio queue/cache, persistent store |
 | `src/app.js` | The interface |
 | `tests/` | Browser test runner and benchmark |
-| `submission/` | Devpost text, video script, screenshots |
+| `submission/` | Devpost text and screenshots |
 | `video/` | The demo video as code ([Remotion](https://www.remotion.dev)): `cd video && npm install && npm run render` |
 
 ## Credits and disclosure
