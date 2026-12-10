@@ -61,6 +61,8 @@ const finish = (s) => {
   return /[.!?]$/.test(t) ? t : `${t}.`;
 };
 
+// Things someone can be called to bring.
+const BRINGABLE = new Set(['water', 'tea', 'coffee', 'food', 'book', 'blanket', 'medicine', 'glasses']);
 const MY = new Set(['phone', 'book', 'glasses', 'blanket', 'keys', 'wallet', 'pills']);
 
 function withArticle(thing) {
@@ -283,6 +285,16 @@ function fromHints(hints, heard, partner, profile) {
         : action === 'talk'
           ? [`I want to talk to ${n}.`, `Can I talk to ${n}, please?`, `I need a word with ${n}`]
           : [`I need ${n} to help me.`, `Could ${n} help me, please?`, `${cap(n)}, give me a hand`]]);
+    } else if (action === 'call' && !names.length && things.some((t) => t.toLowerCase() === 'phone')) {
+      // call + phone -> one idea, not "Please call someone. My phone would be great."
+      things = things.filter((t) => t.toLowerCase() !== 'phone');
+      clauses.push(['call', ['I want to make a call on my phone.', 'Could you pass me my phone to make a call, please?', 'Phone, please, I need to make a call']]);
+    } else if (action === 'call' && !names.length && things.some((t) => BRINGABLE.has(t.toLowerCase()))) {
+      // call + tea -> "Please call someone to bring me some tea."
+      const fit = things.filter((t) => BRINGABLE.has(t.toLowerCase()));
+      const it = list(fit.map((t) => (t.toLowerCase() === 'medicine' ? 'my medicine' : withArticle(t))), 'and');
+      things = things.filter((t) => !fit.includes(t));
+      clauses.push(['call', [`Please call someone to bring me ${it}.`, `Could you call someone to bring me ${it}, please?`, `Get someone to bring me ${it}`]]);
     } else if (action === 'help' && things.length && !names.length && !things.some((t) => t.toLowerCase() === 'music')) {
       // help + phone -> "Could you help me with my phone?"; help + water -> "Could you get me some water?"
       const food = things.every((t) => DRINKS_AND_FOOD.has(t.toLowerCase()));

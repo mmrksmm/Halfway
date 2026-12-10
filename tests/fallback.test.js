@@ -185,3 +185,11 @@ test('fallback: help + another action is one request', () => {
   assert.equal(say(['sleep', 'help'])[1], 'Could you help me to bed, please?');
   for (const t of say(['help', 'rest'])) assert.ok(!/I need help\. I need a rest/.test(t), t);
 });
+
+test('fallback: call + a thing is one request, not two unrelated sentences', () => {
+  const tea = texts(suggestReplies({ hints: ['call', 'tea'], heard: '', partner: anna, profile }));
+  assert.equal(tea[0], 'Please call someone to bring me some tea.');
+  tea.forEach((t) => assert.ok(!/^Please call someone\. /.test(t), t));
+  const phone = texts(suggestReplies({ hints: ['call', 'phone'], heard: '', partner: anna, profile }));
+  assert.equal(phone[0], 'I want to make a call on my phone.');
+});

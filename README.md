@@ -34,7 +34,7 @@ py tools/serve.py 5173
 
 Open http://localhost:5173 in the latest Chrome or Edge.
 
-- Tests: http://localhost:5173/tests/ (91 tests, run in the browser)
+- Tests: http://localhost:5173/tests/ (92 tests, run in the browser)
 - Model benchmark: http://localhost:5173/tests/bench.html?model=Qwen2.5-0.5B-Instruct-q4f16_1-MLC
 - Demo links open a ready scene, e.g.
   `/?heard=How%20did%20you%20sleep%3F&hints=bad,leg&partner=Anna&tab=body` or `/?open=urgent`
