@@ -63,25 +63,10 @@ Cross-Origin-Embedder-Policy: credentialless
 | `tests/` | Browser test runner and benchmark |
 | `submission/` | Devpost text, video script, screenshots |
 | `video/` | The demo video as code ([Remotion](https://www.remotion.dev)): `cd video && npm install && npm run render` |
-| `.claude/skills/` | Claude Code skills used to build it (grill-me, tdd, frontend-design, pitch-deck) |
-
-## How this was built
-
-Halfway was built by one person working with an AI coding assistant, Claude (Anthropic), in
-Claude Code. We want to be clear about who did what:
-
-- **Me:** chose to take part, picked aphasia from the options we explored, made the product and
-  design decisions, reviewed every version, found problems while testing (for example, hint words
-  being ignored and the robotic voice) and asked for them to be fixed, and prepared the submission.
-- **Claude:** proposed and researched the idea, wrote most of the code, the tests and the
-  documentation, and produced the demo video and the deck under my direction.
-
-Commits carry a `Co-Authored-By: Claude` line for this reason. Work done during the FRONTIER//26
-event (4–11 December 2026) is listed in the Devpost write-up.
 
 ## Credits and disclosure
 
 Built with WebLLM (MLC AI), Qwen 2.5 and Llama 3.2 open models, kokoro-js and the Kokoro-82M voice
 model, Transformers.js / ONNX Runtime Web, the Web Speech API and the Atkinson Hyperlegible font.
-Code written with AI assistance (Claude by Anthropic). Halfway is a communication aid, not a
+Code written with AI assistance. Halfway is a communication aid, not a
 medical device. MIT licence.

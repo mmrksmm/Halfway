@@ -1,7 +1,3 @@
-# Local Claude Code settings (keep the shared skills and launch config)
-.claude/settings.local.json
-.claude/projects/
-
 # Demo video lives on YouTube, not in the repository
 submission/*.mp4
 video/node_modules/

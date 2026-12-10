@@ -33,7 +33,7 @@
 (код в папке `video/`): 3D-мокапы, курсор нажимает подсказки, переходы, кинетическая типографика,
 голос диктора (Kokoro, af_heart), голос Daniel (Kokoro, am_michael), синтезированные звуки и музыка.
 **Загружено на YouTube (Unlisted):** https://youtu.be/L99IDOaJzyc — эту ссылку вставить в Devpost.
-Чтобы что-то поменять в ролике, попросите Claude: правки вносятся в `video/src/scenes.tsx`.
+Чтобы что-то поменять в ролике, правки вносятся в `video/src/scenes.tsx`.
 
 Если захотите записать живую версию с мышкой (по желанию):
 - Сценарий и таймкоды: `submission/VIDEO_SCRIPT.md`.
@@ -77,7 +77,7 @@
 
 | Что сделать | Кто | Черновик фразы (вставлять, только если сделано) |
 |---|---|---|
-| Запоминать выбранные фразы на устройстве и предлагать их снова | с Claude | added on-device learning: Halfway remembers the sentences a person chooses and offers them again |
-| Картинки-символы рядом со словами | с Claude | added picture symbols next to the hint words |
+| Запоминать выбранные фразы на устройстве и предлагать их снова | вы | added on-device learning: Halfway remembers the sentences a person chooses and offers them again |
+| Картинки-символы рядом со словами | вы | added picture symbols next to the hint words |
 | Дать попробовать 2–3 людям и записать, что мешало | вы | tested the app with [N] people and changed [WHAT] because of what they said |
 | Сравнить время ответа: набор текста и Halfway | вы | measured answer time: typing [X] s, Halfway [Y] s, over [N] sentences |
