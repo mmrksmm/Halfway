@@ -1,6 +1,6 @@
 // Offline support: app files are network-first (so updates show up),
 // fonts and the WebLLM library are cache-first. WebLLM caches model weights itself.
-const CACHE = 'halfway-v8';
+const CACHE = 'halfway-v9';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'assets/icon.svg',
   'src/app.js', 'src/profile.js', 'src/speech.js',

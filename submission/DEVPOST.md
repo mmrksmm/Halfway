@@ -45,8 +45,6 @@ Also included:
 - **Learns their words.** When someone chooses the same sentence twice for the same hints, Halfway
   remembers it on the device and offers it first next time, marked "Your usual". It can be forgotten
   in one tap in Settings.
-- **Pictures with words.** Every hint word has a picture symbol next to it, because many people with
-  aphasia recognise a picture faster than a written word.
 - **Natural voice.** A neural voice runs on the device. Phrases on screen are prepared in advance,
   so a tap plays instantly, and they are remembered between visits.
 - **Always there:** Yes / No / Wait a moment, an Urgent screen (pain, bathroom, hard to breathe…),
@@ -84,7 +82,7 @@ Halfway is a static web app (installable PWA) with no backend.
   ONNX Runtime Web (WebAssembly, multi-threaded where the host sends cross-origin isolation headers). A priority queue
   prepares the visible phrases first, a tapped phrase jumps the queue, stale phrases are dropped,
   and audio is persisted in Cache Storage so common phrases are instant next time.
-- **Test-driven.** 87 automated tests cover the sentence engine, prompt building, output parsing,
+- **Test-driven.** 86 automated tests cover the sentence engine, prompt building, output parsing,
   the quality filter and the audio queue, including real bad replies collected from the model. A
   benchmark page measures model latency and quality.
 
@@ -122,7 +120,7 @@ Halfway is a static web app (installable PWA) with no backend.
 
 - Test with people with aphasia and speech and language therapists, and measure words per minute.
 - More languages (the voice model and the open LLMs already support several).
-- Let carers add their own words and pictures (a photo of the real mug, the real garden).
+- Picture symbols alongside words, and photos carers add (the real mug, the real garden).
 - Switch scanning for people who cannot tap.
 - Voice banking: let people use a voice close to their own.
 
@@ -149,9 +147,9 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
   names, stopped mid-sentence or answered like a chat assistant are now filtered out; the first card
   is always an instant reply that uses every hint; the instant engine no longer drops hints and joins
   related ones into one sentence ("sleep + go" → "I want to go to bed", "help + rest" → "Could you help me lie down?"); the "they said" field no
-  longer cuts off long questions on a phone. I also added two features: Halfway now learns the
-  sentences a person chooses often and offers them first (on the device only), and every hint word
-  has a picture symbol. Tests grew from 58 to 87. The commits dated 9–10 December in the repository
+  longer cuts off long questions on a phone. I also added a new feature: Halfway now learns the
+  sentences a person chooses often and offers them first, on the device only, and they can be
+  forgotten in one tap in Settings. Tests grew from 58 to 86. The commits dated 9–10 December in the repository
   show these changes.
 - **AI assistance:** most of the code, the tests, this write-up, the deck and the demo video were produced
   with Claude (Anthropic) under my direction. I chose the problem from options Claude proposed, directed the product and design,
@@ -179,6 +177,6 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 |---|---|---|
 | Problem identification and relevance | 15% | Inspiration (sourced numbers), video 0:00–0:40, deck slides 2–3 |
 | Innovation and originality | 20% | On-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
-| Technical implementation and functionality | 25% | How we built it, 87 tests, benchmark page, live demo, deck slides 6–7 |
+| Technical implementation and functionality | 25% | How we built it, 86 tests, benchmark page, live demo, deck slides 6–7 |
 | Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
 | Presentation and demonstration | 20% | 1:39 video with captions, deck, screenshots, one-click live demo |

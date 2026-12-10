@@ -185,8 +185,3 @@ test('fallback: help + another action is one request', () => {
   assert.equal(say(['sleep', 'help'])[1], 'Could you help me to bed, please?');
   for (const t of say(['help', 'rest'])) assert.ok(!/I need help\. I need a rest/.test(t), t);
 });
-
-test('vocab: every hint word has a picture symbol', async () => {
-  const { VOCAB, symbolOf } = await import('../src/engine/vocab.js');
-  for (const words of Object.values(VOCAB)) for (const w of words) assert.ok(symbolOf(w), `no symbol for ${w}`);
-});
