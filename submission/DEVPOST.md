@@ -7,6 +7,19 @@ A few taps become a full sentence, in your own style and a natural voice. Free, 
 
 ---
 
+## Built during FRONTIER//26
+
+The first prototype was built from 28 November to 1 December, before the event (details in the
+Disclosure at the end). During the event I:
+
+- tested it on a phone with random, unrelated word combinations and fixed everything that broke:
+  the AI reading "hot" as flirting, asking the other person about the user's feelings, or answering
+  like a chat assistant, and the instant engine dropping words;
+- added **phrase memory**: Halfway learns the sentences a person chooses often and offers them first;
+- added **one-tap choices**: "Coffee or tea?" turns Yes / No into Coffee / Tea;
+- measured the engine on every word combination and the AI filter on a real model (numbers below);
+- grew the test suite from 58 to 91 tests.
+
 ## Inspiration
 
 Daniel understands every word his wife says. He just can't answer.
@@ -36,7 +49,7 @@ Halfway meets the person halfway.
    "like me" (in their own style and sayings). One tap speaks it aloud in a natural voice.
 
 > Anna: "How did you sleep last night?"
-> Daniel taps 😣 *bad* + *leg*
+> Daniel taps *bad* + *leg*
 > Halfway: "Badly. My leg hurt all night." · "Not so well, my leg kept aching." · "My leg is giving me trouble again."
 
 Also included:
@@ -49,10 +62,26 @@ Also included:
   so a tap plays instantly, and they are remembered between visits.
 - **Always there:** Yes / No / Wait a moment, an Urgent screen (pain, bathroom, hard to breathe…),
   and spelling a word when no tile fits.
+- **One-tap choices.** When the other person asks "Coffee or tea?", Yes and No become Coffee and
+  Tea, because neither yes nor no answers that question.
 - **Accessible by design:** 64 px+ targets for one hand or tremor, at most three choices, no menus
   in the conversation screen, Atkinson Hyperlegible type, high contrast, light and dark themes.
 - **Private and offline.** No account, no server. Profile, conversation, models and voice all stay
   in the browser. After the first load it works without internet.
+
+## What makes it different
+
+Many AAC tools now use AI to expand words into sentences. Halfway differs in five ways:
+
+- **Nothing leaves the device, ever.** There is no cloud fallback and no server: the model, the
+  voice, the profile and the conversation all stay in the browser.
+- **It answers before any AI loads.** The instant engine needs no download and no GPU, so a
+  reply is on screen the moment a word is tapped, on any phone.
+- **It speaks as this person, to this person.** Replies depend on who they are talking to (wife,
+  son, doctor) and on how they talk, including their own sayings.
+- **It refuses to put words in their mouth.** Every AI sentence goes through a filter, and the first
+  card is always a reply that is sure to use the words they tapped.
+- **It learns their usual sentences**, on the device, and can forget them in one tap.
 
 ## How we built it
 
@@ -82,7 +111,7 @@ Halfway is a static web app (installable PWA) with no backend.
   ONNX Runtime Web (WebAssembly, multi-threaded where the host sends cross-origin isolation headers). A priority queue
   prepares the visible phrases first, a tapped phrase jumps the queue, stale phrases are dropped,
   and audio is persisted in Cache Storage so common phrases are instant next time.
-- **Test-driven.** 86 automated tests cover the sentence engine, prompt building, output parsing,
+- **Test-driven.** 91 automated tests cover the sentence engine, prompt building, output parsing,
   the quality filter and the audio queue, including real bad replies collected from the model. A
   benchmark page measures model latency and quality.
 
@@ -106,7 +135,18 @@ Halfway is a static web app (installable PWA) with no backend.
 ## Accomplishments that we're proud of
 
 - A complete, working flow: hear, hint, speak, in three taps, with no account and no server.
-- Every reply uses every hint word, verified by tests.
+- **Measured, not just claimed.** We ran the instant engine on all 56 board words and every pair of
+  them (1,596 combinations): every combination gets three different sentences, in 0.06 ms on
+  average and under 1 ms at worst. Of the 1,683 sentences built from content words (body, things,
+  places, people), 96.5% use the exact word tapped; the rest say it in the person's own words
+  ("I need the loo" for *bathroom*).
+- **The filter earns its place.** We ran the default 0.5B model on 30 everyday situations. It wrote
+  83 sentences and the filter rejected 57. Checked by hand, 49 of those were real errors: questions
+  back to the other person ("How was your physio?"), the wrong person speaking, or nonsense ("Could
+  we talk about the bed?"). The other 8 were fine sentences that left out a word the person had
+  tapped. In 13 of the 30 situations nothing survived, and the person still got three instant
+  sentences. The run also caught one filter bug ("I'd love to go" was read as a pet name), now fixed
+  and covered by a test. Median time on our laptop: first sentence in 2.0 s, all three in 3.2 s.
 - Natural voice that plays in a few milliseconds for prepared phrases.
 - A design that treats the user as an adult: calm, legible, dignified.
 
@@ -149,7 +189,8 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
   related ones into one sentence ("sleep + go" → "I want to go to bed", "help + rest" → "Could you help me lie down?"); the "they said" field no
   longer cuts off long questions on a phone. I also added a new feature: Halfway now learns the
   sentences a person chooses often and offers them first, on the device only, and they can be
-  forgotten in one tap in Settings. Tests grew from 58 to 86. The commits dated 9–10 December in the repository
+  forgotten in one tap in Settings. Either-or questions ("Coffee or tea?") now turn Yes / No into
+  the two options. Tests grew from 58 to 91. The commits dated 9–10 December in the repository
   show these changes.
 - **AI assistance:** most of the code, the tests, this write-up, the deck and the demo video were produced
   with Claude (Anthropic) under my direction. I chose the problem from options Claude proposed, directed the product and design,
@@ -176,7 +217,7 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 | Criterion | Weight | Where it is shown |
 |---|---|---|
 | Problem identification and relevance | 15% | Inspiration (sourced numbers), video 0:00–0:40, deck slides 2–3 |
-| Innovation and originality | 20% | On-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
-| Technical implementation and functionality | 25% | How we built it, 86 tests, benchmark page, live demo, deck slides 6–7 |
+| Innovation and originality | 20% | What makes it different; on-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
+| Technical implementation and functionality | 25% | How we built it, measured results, 91 tests, benchmark page, live demo, deck slides 6–7 |
 | Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
 | Presentation and demonstration | 20% | 1:39 video with captions, deck, screenshots, one-click live demo |
