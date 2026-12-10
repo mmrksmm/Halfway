@@ -3,6 +3,7 @@
 const PROFILE_KEY = 'halfway.profile.v1';
 const SETTINGS_KEY = 'halfway.settings.v1';
 const INTRO_KEY = 'halfway.introSeen.v1';
+const MEMORY_KEY = 'halfway.memory.v1';
 
 export const STYLE_OPTIONS = ['Jokes a lot', 'Short and direct', 'Warm', 'Very polite', 'Formal', 'Swears sometimes'];
 
@@ -47,6 +48,8 @@ export const loadProfile = () => ({ ...demoProfile(), ...(read(PROFILE_KEY) || {
 export const saveProfile = (p) => write(PROFILE_KEY, p);
 export const loadSettings = () => ({ ...defaultSettings(), ...(read(SETTINGS_KEY) || {}) });
 export const saveSettings = (s) => write(SETTINGS_KEY, s);
+export const loadMemory = () => read(MEMORY_KEY) || { entries: [] };
+export const saveMemory = (m) => write(MEMORY_KEY, m);
 export const introSeen = () => read(INTRO_KEY) === true;
 export const markIntroSeen = () => write(INTRO_KEY, true);
 export function resetAll() {
@@ -54,6 +57,7 @@ export function resetAll() {
     localStorage.removeItem(PROFILE_KEY);
     localStorage.removeItem(SETTINGS_KEY);
     localStorage.removeItem(INTRO_KEY);
+    localStorage.removeItem(MEMORY_KEY);
   } catch {
     // ignore
   }

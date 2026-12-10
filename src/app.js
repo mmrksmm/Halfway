@@ -3,6 +3,7 @@ import { buildMessages } from './engine/context.js';
 import { parseReplies } from './engine/parse.js';
 import { mergeReplies } from './engine/merge.js';
 import { filterReplies } from './engine/quality.js';
+import { remember, recall, forgetAll, learnedCount } from './engine/memory.js';
 import { CATEGORIES, VOCAB, categoryOf } from './engine/vocab.js';
 import * as llm from './engine/llm.js';
 import { speak, englishVoices, onVoicesChanged, createListener } from './speech.js';
@@ -13,7 +14,7 @@ import { createAudioCache } from './voice/cache.js';
 import { createVoiceStore } from './voice/store.js';
 import {
   loadProfile, saveProfile, loadSettings, saveSettings, STYLE_OPTIONS, AVATAR_COLORS,
-  introSeen, markIntroSeen, resetAll,
+  introSeen, markIntroSeen, resetAll, loadMemory, saveMemory,
 } from './profile.js';
 
 // ---------- helpers ----------
@@ -50,6 +51,7 @@ const initials = (name) => (/^dr\.?\s/i.test(name || '') ? 'Dr' : (name || '?').
 const state = {
   profile: loadProfile(),
   settings: loadSettings(),
+  memory: loadMemory(),
   partnerId: null,
   heard: '',
   hints: [],
@@ -182,7 +184,7 @@ function refresh() {
   const version = ++contextVersion;
   fitHeard();
   const ctx = context();
-  const instant = suggestReplies(ctx);
+  const instant = withUsual(ctx, suggestReplies(ctx));
   state.replies = mergeReplies([], instant);
   renderReplies();
   if (llm.isReady()) {
@@ -192,6 +194,15 @@ function refresh() {
     // interrupted, so one request for "coffee + tea" beats two half-finished ones.
     aiTimer = setTimeout(() => askModel(ctx, instant, version), 700);
   }
+}
+
+// A sentence the person keeps choosing for these hints comes first: it is
+// their own wording, learned on this device.
+function withUsual(ctx, instant) {
+  const usual = recall(state.memory, {
+    hints: state.hints, partner: partner()?.name || '', people: state.profile.people || [],
+  });
+  return usual ? [usual, ...instant] : instant;
 }
 
 const AI_TIMEOUT_MS = 20000;
@@ -285,6 +296,8 @@ function voiceOptions(extra = {}) {
 function sayInConversation(text, node) {
   node?.classList.add('speaking');
   speakAloud(text);
+  state.memory = remember(state.memory, { hints: state.hints, text, partner: partner()?.name || '' });
+  saveMemory(state.memory);
   if (state.heard.trim()) state.history.push({ who: 'them', text: state.heard.trim() });
   state.history.push({ who: 'me', text });
   state.history = state.history.slice(-12);
@@ -560,9 +573,18 @@ function openSettings(scrollToAI = false) {
   renderVoices();
   renderAISettings();
   $('settingsDlg').showModal();
+  renderLearned();
   renderVoiceStatus();
   prepareAudio(toPrepare());
   if (scrollToAI) $('aiSection').scrollIntoView({ block: 'start' });
+}
+
+function renderLearned() {
+  const n = learnedCount(state.memory);
+  $('learnedNote').textContent = n
+    ? `Halfway has learned ${n} sentence${n === 1 ? '' : 's'} ${state.profile.name || 'this person'} chooses often. They come first, marked “Your usual”, when the same words are tapped again.`
+    : `When ${state.profile.name || 'this person'} chooses the same sentence twice for the same words, Halfway learns it and offers it first next time. Only on this device.`;
+  $('forgetLearned').hidden = !n;
 }
 
 function openWordDialog() {
@@ -652,6 +674,12 @@ function wire() {
     refresh();
   });
   $('resetAll').addEventListener('click', () => { resetAll(); location.reload(); });
+  $('forgetLearned').addEventListener('click', () => {
+    state.memory = forgetAll();
+    saveMemory(state.memory);
+    renderLearned();
+    refresh();
+  });
   onVoicesChanged(() => { if ($('settingsDlg').open) renderVoices(); });
 
   $('introTry').addEventListener('click', () => {

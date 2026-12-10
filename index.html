@@ -174,7 +174,11 @@
     <section class="set-section" aria-labelledby="sPrivacy">
       <h3 id="sPrivacy">Privacy</h3>
       <p class="muted">Everything stays in this browser on this device. Voice input uses the browser’s own speech service, which may use the internet; you can always type instead.</p>
-      <button class="ghost-btn danger" id="resetAll" type="button">Reset to demo person</button>
+      <p class="muted" id="learnedNote" aria-live="polite"></p>
+      <div class="ai-actions">
+        <button class="ghost-btn" id="forgetLearned" type="button">Forget learned sentences</button>
+        <button class="ghost-btn danger" id="resetAll" type="button">Reset to demo person</button>
+      </div>
     </section>
   </div>
 </dialog>
