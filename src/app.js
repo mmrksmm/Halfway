@@ -171,8 +171,16 @@ let aiTimer = null;
 let aiBusy = false;
 let aiQueued = null;
 
+// What the other person said can be long: let the field grow instead of cutting it off.
+function fitHeard() {
+  const el = $('heardInput');
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
+}
+
 function refresh() {
   const version = ++contextVersion;
+  fitHeard();
   const ctx = context();
   const instant = suggestReplies(ctx);
   state.replies = mergeReplies([], instant);
@@ -282,6 +290,7 @@ function sayInConversation(text, node) {
   state.history = state.history.slice(-12);
   state.heard = '';
   $('heardInput').value = '';
+  fitHeard();
   state.hints = [];
   renderHints();
   setTimeout(refresh, 700);
@@ -569,14 +578,16 @@ function wire() {
   const heard = $('heardInput');
   let heardTimer = null;
   heard.addEventListener('input', () => {
-    state.heard = heard.value;
+    state.heard = heard.value.replace(/\n/g, ' ');
+    fitHeard();
     clearTimeout(heardTimer);
     heardTimer = setTimeout(refresh, 380);
   });
   heard.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { clearTimeout(heardTimer); refresh(); heard.blur(); }
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(heardTimer); refresh(); heard.blur(); }
   });
   $('heardClear').addEventListener('click', () => { state.heard = ''; heard.value = ''; refresh(); });
+  window.addEventListener('resize', fitHeard);
 
   const mic = $('micBtn');
   const listener = createListener({

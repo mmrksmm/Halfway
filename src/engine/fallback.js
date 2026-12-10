@@ -229,6 +229,22 @@ function fromHints(hints, heard, partner, profile) {
     take('stop', r);
     clauses.push(['stop', [`Let's stop. I need to ${r}.`, `Could we stop so I can ${r}, please?`, `That's enough for now, I need to ${r}`]]);
   }
+  // help + rest -> "Could you help me lie down?", not "I need help. I need a rest."
+  const HELP_WITH = {
+    rest: ['Help me lie down, please.', 'Could you help me lie down for a bit, please?', 'Give me a hand, I need a rest'],
+    sleep: ['Help me get to bed, please.', 'Could you help me to bed, please?', "Give me a hand, I'm ready for bed"],
+    eat: ['Help me eat, please.', 'Could you help me eat, please?', 'Give me a hand with my food'],
+    drink: ['Help me have a drink, please.', 'Could you help me have a drink, please?', 'Give me a hand with a drink'],
+    watch: ['Help me put the TV on, please.', 'Could you help me put the TV on, please?', 'Give me a hand with the TV'],
+    talk: ['I need help to say something.', 'Could you help me say something, please?', 'Help me find the words'],
+  };
+  if (has('help') && !place && !names.length) {
+    const other = todo.find((a) => HELP_WITH[a] && !objectFor(a).length);
+    if (other) {
+      take('help', other);
+      clauses.push(['help', [...HELP_WITH[other]]]);
+    }
+  }
   if (has('help') && has('call') && !names.length) {
     take('help', 'call');
     clauses.push(['help', ['I need help. Please call someone.', 'Could you call someone to help me, please?', 'Get someone to help me']]);

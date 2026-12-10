@@ -56,8 +56,10 @@ Also included:
 Halfway is a static web app (installable PWA) with no backend.
 
 - **Instant mode (rule-based, any device).** A small engine composes sentences from the hint
-  categories (feelings, body, actions, things, places, people) and guarantees that every reply uses
-  every content hint. It works immediately, with nothing to download.
+  categories (feelings, body, actions, things, places, people). Every hint group adds its own clause,
+  so no hint is ever dropped, and related hints become one idea: *sleep* + *go* is "I want to go to
+  bed", *help* + *bathroom* is "Could you help me get to the bathroom, please?". It works
+  immediately, with nothing to download.
 - **On-device AI (optional).** [WebLLM](https://github.com/mlc-ai/web-llm) runs Qwen 2.5 (0.5B or
   1.5B) or Llama 3.2 3B on the GPU through WebGPU, in a Web Worker. We tuned for speed on modest
   hardware: a short prompt with one worked example, replies as three numbered lines instead of JSON
@@ -68,15 +70,18 @@ Halfway is a static web app (installable PWA) with no backend.
   The voice queue pauses while the model thinks, because both compete for the CPU.
 - **Quality filter.** Small models sometimes answer as the wrong person, ramble, or ignore a hint.
   For someone who cannot correct a sentence by speaking, a wrong sentence is worse than a plain one,
-  so every AI reply is checked: it must use the hint words, stay short, not repeat the question, not
-  narrate, and not swap roles ("Would you like some tea?"). Rejected replies are replaced with
-  instant ones.
+  so every AI reply is checked: it must use every hint (a feeling in its own word or a close one),
+  stay short and finished, not repeat the question, not narrate, not speak as a chat assistant, not
+  put the person's feelings on the other person ("Anna, are you bored?"), and not swap roles ("Would
+  you like some tea?"). Rejected replies are replaced with instant ones, and the first card is always
+  the instant reply that is sure to use every hint: AI adds variety below it.
 - **Natural voice.** [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via kokoro-js and
   ONNX Runtime Web (WebAssembly, multi-threaded where the host sends cross-origin isolation headers). A priority queue
   prepares the visible phrases first, a tapped phrase jumps the queue, stale phrases are dropped,
   and audio is persisted in Cache Storage so common phrases are instant next time.
-- **Test-driven.** 58 automated tests cover the sentence engine, prompt building, output parsing,
-  the quality filter and the audio queue. A benchmark page measures model latency and quality.
+- **Test-driven.** 81 automated tests cover the sentence engine, prompt building, output parsing,
+  the quality filter and the audio queue, including real bad replies collected from the model. A
+  benchmark page measures model latency and quality.
 
 ## Challenges we ran into
 
@@ -88,6 +93,10 @@ Halfway is a static web app (installable PWA) with no backend.
 - **The voice is the person.** Mixing a robotic fallback voice with the natural one felt like two
   different people talking. We redesigned the audio pipeline so the same voice is always used, and
   prepared in advance where possible.
+- **Random words, real people.** Testing on a phone with random, unrelated hints (*hot* + *bored*,
+  *sleep* + *go*) showed the small model reading "hot" as flirting, asking the partner about the
+  person's own feelings, or answering like a chat assistant, and the instant engine dropping hints.
+  We collected those cases as tests and fixed them one by one.
 - **Running in a browser.** WebGPU availability varies by device; multi-threaded WebAssembly needs
   cross-origin isolation headers. Everything degrades gracefully to instant mode and the device voice.
 
@@ -129,8 +138,14 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 
 - **When the work was done:** the first prototype (design concept, instant engine, on-device AI, interface, voice)
   was built between 28 November and 1 December 2026, before the event started on 4 December, together with the
-  tests, the demo video, the deck and this write-up. During the event I
-  [DESCRIBE WHAT YOU ADD OR CHANGE DURING 4–11 DECEMBER].
+  tests, the demo video, the deck and this write-up. During the event (9–10 December) I tested the
+  app on my phone with random, unrelated hint combinations and had everything I found fixed: AI
+  replies that read "hot" as flirting, asked the other person about the user's own feelings, used pet
+  names, stopped mid-sentence or answered like a chat assistant are now filtered out; the first card
+  is always an instant reply that uses every hint; the instant engine no longer drops hints and joins
+  related ones into one sentence ("sleep + go" → "I want to go to bed", "help + rest" → "Could you help me lie down?"); the "they said" field no
+  longer cuts off long questions on a phone. Tests grew from 58 to 81. The commits dated 9–10
+  December in the repository show these changes.
 - **AI assistance:** most of the code, the tests, this write-up, the deck and the demo video were produced
   with Claude (Anthropic) under my direction. I chose the problem from options Claude proposed, directed the product and design,
   tested the app and asked for fixes. The voices in the video are synthetic (Kokoro-82M); Daniel and
@@ -157,6 +172,6 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 |---|---|---|
 | Problem identification and relevance | 15% | Inspiration (sourced numbers), video 0:00–0:40, deck slides 2–3 |
 | Innovation and originality | 20% | On-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
-| Technical implementation and functionality | 25% | How we built it, 58 tests, benchmark page, live demo, deck slides 6–7 |
+| Technical implementation and functionality | 25% | How we built it, 81 tests, benchmark page, live demo, deck slides 6–7 |
 | Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
 | Presentation and demonstration | 20% | 1:39 video with captions, deck, screenshots, one-click live demo |

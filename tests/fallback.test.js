@@ -178,3 +178,10 @@ test('fallback: actions only happen where they make sense, and none is lost', ()
   }
   for (const t of say(['bathroom'])) assert.ok(!/let's|no worries/i.test(t), t);
 });
+
+test('fallback: help + another action is one request', () => {
+  const say = (hints) => texts(suggestReplies({ hints, heard: '', partner: anna, profile }));
+  assert.equal(say(['help', 'rest'])[1], 'Could you help me lie down for a bit, please?');
+  assert.equal(say(['sleep', 'help'])[1], 'Could you help me to bed, please?');
+  for (const t of say(['help', 'rest'])) assert.ok(!/I need help\. I need a rest/.test(t), t);
+});
