@@ -18,6 +18,22 @@ export const VOCAB = {
   people: ['you', 'me', 'doctor', 'nurse', 'friend'],
 };
 
+// A picture next to each word: many people with aphasia recognise a picture
+// faster than a written word. Emoji work offline and on every device.
+export const SYMBOLS = {
+  good: '🙂', bad: '😣', tired: '🥱', happy: '😄', sad: '😢', scared: '😨', bored: '😑',
+  cold: '🥶', hot: '🥵', hungry: '🍽️', thirsty: '🚰',
+  head: '🤕', leg: '🦵', arm: '💪', back: '🧍', stomach: '🤢', chest: '🫁', throat: '🗣️',
+  hand: '✋', foot: '🦶', eyes: '👀',
+  want: '🤲', sleep: '😴', eat: '🍴', drink: '🥤', go: '🚶', help: '🤝', talk: '💬',
+  rest: '🛋️', watch: '🍿', call: '📞', stop: '🛑',
+  water: '💧', tea: '🍵', coffee: '☕', food: '🍲', phone: '📱', tv: '📺', music: '🎵', book: '📖',
+  blanket: '🧣', medicine: '💊', glasses: '👓', window: '🪟',
+  home: '🏠', outside: '🌳', bed: '🛏️', bathroom: '🚽', garden: '🌻', kitchen: '🍳', shop: '🛒',
+  you: '👉', me: '🙋', doctor: '🩺', nurse: '🧑‍⚕️', friend: '🧑‍🤝‍🧑',
+};
+export const symbolOf = (word) => SYMBOLS[String(word).toLowerCase()] || '';
+
 const INDEX = new Map();
 for (const [cat, words] of Object.entries(VOCAB)) for (const w of words) INDEX.set(w.toLowerCase(), cat);
 

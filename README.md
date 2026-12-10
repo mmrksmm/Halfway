@@ -20,6 +20,9 @@ three full sentences in different tones ("Badly. My leg hurt all night."). One t
 - **Natural voice:** Kokoro-82M runs in WebAssembly (~90 MB once). Phrases on screen, Yes/No and
   urgent phrases are prepared in advance and remembered between visits, so a tap plays at once.
 - **Personal:** the person's style, sayings and the people around them shape every sentence.
+- **Learns their words:** a sentence chosen twice for the same hints is offered first next time,
+  marked "Your usual". Stored only on the device.
+- **Pictures with words:** every hint word has a picture symbol.
 - **Always there:** Yes / No / Wait, an Urgent screen, spelling a word.
 - **Accessible:** 64 px+ targets, at most three choices, Fitzgerald-key colours, Atkinson
   Hyperlegible, light and dark themes, installable PWA, works offline.
@@ -32,7 +35,7 @@ py tools/serve.py 5173
 
 Open http://localhost:5173 in the latest Chrome or Edge.
 
-- Tests: http://localhost:5173/tests/ (81 tests, run in the browser)
+- Tests: http://localhost:5173/tests/ (87 tests, run in the browser)
 - Model benchmark: http://localhost:5173/tests/bench.html?model=Qwen2.5-0.5B-Instruct-q4f16_1-MLC
 - Demo links open a ready scene, e.g.
   `/?heard=How%20did%20you%20sleep%3F&hints=bad,leg&partner=Anna&tab=body` or `/?open=urgent`

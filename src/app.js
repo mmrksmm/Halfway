@@ -4,7 +4,7 @@ import { parseReplies } from './engine/parse.js';
 import { mergeReplies } from './engine/merge.js';
 import { filterReplies } from './engine/quality.js';
 import { remember, recall, forgetAll, learnedCount } from './engine/memory.js';
-import { CATEGORIES, VOCAB, categoryOf } from './engine/vocab.js';
+import { CATEGORIES, VOCAB, categoryOf, symbolOf } from './engine/vocab.js';
 import * as llm from './engine/llm.js';
 import { speak, englishVoices, onVoicesChanged, createListener } from './speech.js';
 import {
@@ -415,7 +415,7 @@ function renderHints() {
       el('button', {
         class: 'tile', type: 'button', style: `background:${CAT_COLOR[state.tab]}`,
         'aria-pressed': String(selected.has(w.toLowerCase())), onClick: () => toggleHint(w),
-      }, w),
+      }, symbolOf(w) ? el('span', { class: 'sym', 'aria-hidden': 'true' }, symbolOf(w)) : null, el('span', { class: 'word' }, w)),
     ),
     el('button', { class: 'tile type', type: 'button', onClick: openWordDialog }, 'A B C'),
   );
