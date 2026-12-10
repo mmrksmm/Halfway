@@ -228,6 +228,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .quick-btn { border: none; border-radius: var(--radius-l); font-size: 34px; font-weight: 700; min-height: 96px; }
 .quick-btn.yes { flex: 1; background: var(--accent); color: var(--accent-ink); }
 .quick-btn.no { flex: 1; background: var(--ink); color: var(--paper); }
+.quick.choice .quick-btn.yes, .quick.choice .quick-btn.no { font-size: 28px; line-height: 1.15; padding: 8px 12px; overflow-wrap: anywhere; }
 .quick-btn.wait { min-height: 64px; font-size: 19px; background: var(--surface); border: 2px solid var(--line); color: var(--ink); }
 
 /* ---------- Spoken toast ---------- */

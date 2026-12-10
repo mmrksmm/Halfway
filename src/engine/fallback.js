@@ -2,6 +2,7 @@
 // with no download, while (or instead of) the on-device model loading.
 
 import { categoryOf } from './vocab.js';
+import { choicesIn } from './choice.js';
 
 const SOME = new Set(['water', 'tea', 'coffee', 'food', 'music', 'medicine', 'help', 'air']);
 const THE = new Set(['tv', 'window', 'light', 'door', 'radio']);
@@ -357,6 +358,9 @@ function fromHints(hints, heard, partner, profile) {
 
 function fromHeard(heard, profile) {
   const q = heard.trim();
+  // "Coffee or tea?": the two options get their own big buttons, so the
+  // cards offer what the buttons cannot say.
+  if (choicesIn(q)) return trio('Neither, thank you.', "I'm not sure yet.", 'Either is fine', profile);
   if (YES_NO_START.test(q)) {
     return [
       { tone: 'Direct', text: 'Yes, please.' },

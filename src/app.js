@@ -4,6 +4,7 @@ import { parseReplies } from './engine/parse.js';
 import { mergeReplies } from './engine/merge.js';
 import { filterReplies } from './engine/quality.js';
 import { remember, recall, forgetAll, learnedCount } from './engine/memory.js';
+import { choicesIn } from './engine/choice.js';
 import { CATEGORIES, VOCAB, categoryOf } from './engine/vocab.js';
 import * as llm from './engine/llm.js';
 import { speak, englishVoices, onVoicesChanged, createListener } from './speech.js';
@@ -180,9 +181,29 @@ function fitHeard() {
   el.style.height = `${el.scrollHeight}px`;
 }
 
+// "Coffee or tea?" turns Yes / No into the two options, one tap each.
+function renderQuick() {
+  const options = choicesIn(state.heard);
+  const [yes, no] = document.querySelectorAll('.quick-btn.yes, .quick-btn.no');
+  const set = (btn, label, say) => {
+    btn.textContent = label;
+    btn.dataset.say = say;
+    btn.setAttribute('aria-label', `Say: ${say}`);
+  };
+  if (options) {
+    set(yes, options[0], `${options[0]}.`);
+    set(no, options[1], `${options[1]}.`);
+  } else {
+    set(yes, 'Yes', 'Yes.');
+    set(no, 'No', 'No.');
+  }
+  document.querySelector('.quick').classList.toggle('choice', !!options);
+}
+
 function refresh() {
   const version = ++contextVersion;
   fitHeard();
+  renderQuick();
   const ctx = context();
   const instant = withUsual(ctx, suggestReplies(ctx));
   state.replies = mergeReplies([], instant);
