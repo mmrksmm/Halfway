@@ -19,7 +19,8 @@ const DANGLING = /\b(and|or|but|so|because|the|a|an|to|of|with|about|for|my|your
 // Each card is said on its own, so it cannot continue another one ("And I'm thirsty, too.").
 const CONTINUATION = /^(and|also|plus|but|or|so|then)\b/i;
 // Pet names the person did not choose: "darling", "sweetie".
-const PET_NAMES = /\b(darling|honey|sweetie|sweetheart|babe|baby|dear|my love|love)\b/i;
+// "Thanks, love." is a pet name; "I'd love to go." is not.
+const PET_NAMES = /\b(darling|honey|sweetie|sweetheart|babe|baby|dear|my love)\b|(^|,\s*)love\b(?!\s+(to|it|that|this|some|a|the)\b)/i;
 // The model speaking as a chat assistant instead of as the person.
 const ASSISTANT_VOICE = /\b(i'?m sorry|sorry,? but|information|advice|i'?d be happy to|as an ai|stay informed|well-being|important to|crucial|tell me (what|about|more)|any questions|great to hear|lots of|i suggest|i wonder)\b/i;
 // A question is fine when it asks for something ("Could I have tea?"), not

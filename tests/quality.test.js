@@ -119,6 +119,14 @@ test('quality: every feeling must be in the reply, no continuations, no pet name
   assert.deepEqual(texts(out), ["I'm bored and thirsty.", 'Bored. Could I have a drink?']);
 });
 
+// Found by the model run on 30 situations (Dec 2026).
+test('quality: "I\'d love to" is not a pet name', () => {
+  const out = filterReplies(r("Yes, I'd love to go.", 'Thanks, love.', 'Love, I need a drink.', 'I love it here.'), {
+    heard: 'Do you want to go to the garden today?', hints: [], profile: { name: 'Daniel', sayings: ['no worries'] },
+  });
+  assert.deepEqual(texts(out), ["Yes, I'd love to go.", 'I love it here.']);
+});
+
 // Real replies from random hint combinations (Dec 2026).
 test('quality: drops assistant talk, quizzing the other person and talk about their things', () => {
   const cases = [
