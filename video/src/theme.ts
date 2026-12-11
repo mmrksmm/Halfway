@@ -40,4 +40,5 @@ export const P = {
   card3: [1173, 335],
   heard: [560, 125],
   replies: [720, 327],
+  coffee: [1287, 545],
 } as const;

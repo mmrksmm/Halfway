@@ -15,7 +15,7 @@ const SCENES: { C: React.FC; dur: number }[] = [
   { C: LogoReveal, dur: s(4.8) },
   { C: DemoMain, dur: s(16.8) },
   { C: Doctor, dur: s(9.0) },
-  { C: Son, dur: s(7.6) },
+  { C: Son, dur: s(8.4) },
   { C: Urgent, dur: s(6.6) },
   { C: Personal, dur: s(11.0) },
   { C: HowItWorks, dur: s(14.2) },

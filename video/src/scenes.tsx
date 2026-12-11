@@ -246,21 +246,35 @@ export const Doctor: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const Son: React.FC = () => (
-  <AbsoluteFill>
-    <Backdrop tint="rgba(251,239,194,0.9)" />
-    <TabletShot enterFrom="left" tilt={4} zooms={[{ from: s(3.0), to: s(7.6), at: [P.card3[0], P.card3[1] + 40], scale: 1.38 }]}>
-      <ScreenStack shots={[{ at: 0, src: 'g-coffee.png' }]} />
-      <VoiceRings x={P.card3[0]} y={P.card3[1]} from={s(3.3)} to={s(7.0)} />
-    </TabletShot>
-    <PartnerTag initial="M" name="Max" role="son" bg="#D5E6F8" />
-    <Caption delay={s(0.6)} out={s(3.2)}>With his son: <Hi>coffee</Hi> + <Hi>tea</Hi>, in his own style</Caption>
-    <Caption delay={s(3.3)} out={s(7.4)}><Speaker />“Coffee or tea, either is great, no worries.”</Caption>
-    <Voice id="n11" at={s(0.4)} />
-    <Voice id="d03" at={s(3.3)} />
-    <Sfx id="whoosh" at={0} volume={0.3} />
-  </AbsoluteFill>
-);
+/** An either-or question turns Yes / No into the two options: one tap answers. */
+export const Son: React.FC = () => {
+  const frame = useCurrentFrame();
+  const glow = interpolate(frame, [s(2.9), s(3.2), s(5.0), s(5.4)], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <AbsoluteFill>
+      <Backdrop tint="rgba(251,239,194,0.9)" />
+      <TabletShot enterFrom="left" tilt={4} zooms={[{ from: s(2.6), to: s(8.4), at: [P.coffee[0] - 260, P.coffee[1] + 80], scale: 1.36 }]}>
+        <ScreenStack shots={[{ at: 0, src: 'g-choice.png' }]} />
+        <div style={{ position: 'absolute', left: 1176, top: 438, width: 222, height: 428, borderRadius: 28, boxShadow: `0 0 0 6px ${C.accentBright}`, opacity: glow }} />
+        <VoiceRings x={P.coffee[0]} y={P.coffee[1]} from={s(5.8)} to={s(7.6)} />
+        <Cursor appearAt={s(3.6)} stops={[
+          { at: s(3.6), x: 900, y: 760 },
+          { at: s(5.5), x: P.coffee[0], y: P.coffee[1], tap: true },
+          { at: s(7.4), x: 1100, y: 700 },
+        ]} />
+      </TabletShot>
+      <PartnerTag initial="M" name="Max" role="son" bg="#D5E6F8" />
+      <Caption delay={s(0.6)} out={s(2.8)}>Max asks: “Coffee or tea, Dad?”</Caption>
+      <Caption delay={s(3.0)} out={s(5.4)}>Yes and No become <Hi>Coffee</Hi> and <Hi>Tea</Hi></Caption>
+      <Caption delay={s(5.8)} out={s(8.2)}><Speaker />“Coffee.” One tap.</Caption>
+      <Voice id="n11" at={s(0.4)} />
+      <Voice id="d03" at={s(5.8)} />
+      <Sfx id="whoosh" at={0} volume={0.3} />
+      <Sfx id="pop" at={s(3.0)} volume={0.35} />
+      <Sfx id="tap" at={s(5.5)} />
+    </AbsoluteFill>
+  );
+};
 
 /* 7 ─ Urgent ────────────────────────────────────────────────── */
 export const Urgent: React.FC = () => {
@@ -406,9 +420,9 @@ export const Trust: React.FC = () => (
       <Words text="Fast enough for a real conversation." size={88} color={C.paper} delay={s(0.3)} stagger={4} />
       <Words text="Careful enough to trust." size={88} color={C.mint} delay={s(2.6)} stagger={4} />
       <div style={{ display: 'flex', gap: 120, marginTop: 90 }}>
-        <Stat big="~4 s" label="to an AI sentence" at={s(1.2)} />
+        <Stat big="~2 s" label="to an AI sentence" at={s(1.2)} />
         <Stat big="0.01 s" label="from tap to voice" at={s(2.0)} />
-        <Stat big="58" label="automated tests" at={s(3.0)} />
+        <Stat big="92" label="automated tests" at={s(3.0)} />
       </div>
     </AbsoluteFill>
     <Voice id="n16" at={s(0.3)} />
