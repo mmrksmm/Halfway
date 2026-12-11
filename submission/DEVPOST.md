@@ -220,4 +220,4 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 | Innovation and originality | 20% | What makes it different; on-device AI + personal style + natural voice in a browser; quality filter; deck slides 6 and 8 |
 | Technical implementation and functionality | 25% | How we built it, measured results, 92 tests, benchmark page, live demo, deck slides 6–7 |
 | Practical application and impact | 20% | Free, no account, offline, accessible design; What’s next; deck slides 9–10 |
-| Presentation and demonstration | 20% | 1:40 video with captions, deck, screenshots, one-click live demo |
+| Presentation and demonstration | 20% | 1:41 video with captions, real screen recording, deck, screenshots, one-click live demo |

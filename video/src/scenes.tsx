@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Easing, interpolate, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Easing, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Backdrop, Caption, Counter, Cursor, Logo, Phone, ScreenStack, Tablet, useSpring, VoiceRings, Words } from './components';
 import { C, FONT, P, s, SCREEN_H, SCREEN_W } from './theme';
 
@@ -28,17 +28,17 @@ const useExit = (start: number, len = 10) => {
 /* 1 ─ Cold open ─────────────────────────────────────────────── */
 export const ColdOpen: React.FC = () => {
   const frame = useCurrentFrame();
-  const zoom = interpolate(frame, [0, s(7.2)], [1, 1.06]);
+  const zoom = interpolate(frame, [0, s(7.0)], [1, 1.06]);
   return (
     <AbsoluteFill>
       <Backdrop dark />
       <AbsoluteFill style={{ justifyContent: 'center', padding: '0 180px', transform: `scale(${zoom})` }}>
-        <Words text="Daniel understands every word his wife says." delay={s(0.5)} stagger={10} size={104} color={C.paper} />
+        <Words text="After a stroke, Daniel understands every word his wife says." delay={s(0.5)} stagger={8} size={96} color={C.paper} />
         <div style={{ height: 36 }} />
-        <Words text="He just can’t answer." delay={s(4.4)} stagger={6} size={104} color={C.mint} />
+        <Words text="He just can’t answer." delay={s(4.9)} stagger={6} size={96} color={C.mint} />
       </AbsoluteFill>
       <Voice id="n01" at={s(0.5)} />
-      <Voice id="n02" at={s(4.4)} />
+      <Voice id="n02" at={s(4.9)} />
     </AbsoluteFill>
   );
 };
@@ -69,11 +69,26 @@ const BigStat: React.FC<{ children: React.ReactNode; label: string; color?: stri
 };
 
 export const Problem: React.FC = () => {
+  const kick = useExit(s(0.9), 8);
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      <Sequence durationInFrames={s(1.2)}>
+        <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', ...kick }}>
+          <Words text="Why it matters" size={120} stagger={4} align="center" highlight={['matters']} />
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={s(1.1)}><ProblemStats /></Sequence>
+      <Voice id="n03" at={s(0.2)} />
+    </AbsoluteFill>
+  );
+};
+
+const ProblemStats: React.FC = () => {
   const exitA = useExit(s(3.1));
   const exitB = useExit(s(6.6));
   return (
     <AbsoluteFill>
-      <Backdrop />
       <Sequence from={0} durationInFrames={s(3.5)}>
         <AbsoluteFill style={exitA}><BigStat label="strokes leave a person without words">1 in 3</BigStat></AbsoluteFill>
       </Sequence>
@@ -91,7 +106,6 @@ export const Problem: React.FC = () => {
       <div style={{ position: 'absolute', left: 80, bottom: 40, fontFamily: FONT, fontSize: 24, color: C.muted }}>
         Sources: National Aphasia Association; Yusufali et al., 2023.
       </div>
-      <Voice id="n03" at={s(0.4)} />
       <Sfx id="pop" at={s(0.2)} volume={0.35} />
       <Sfx id="pop" at={s(3.6)} volume={0.35} />
     </AbsoluteFill>
@@ -100,7 +114,7 @@ export const Problem: React.FC = () => {
 
 /* 3 ─ Logo ──────────────────────────────────────────────────── */
 export const LogoReveal: React.FC = () => {
-  const p = useSpring(s(1.6), { damping: 18 });
+  const p = useSpring(s(1.2), { damping: 18 });
   return (
     <AbsoluteFill>
       <Backdrop />
@@ -112,9 +126,12 @@ export const LogoReveal: React.FC = () => {
         <div style={{ opacity: p, transform: `translateY(${(1 - p) * 20}px)`, fontFamily: FONT, fontSize: 52, color: C.muted }}>
           A few taps. A whole sentence. <span style={{ color: C.accent, fontWeight: 700 }}>Your own voice.</span>
         </div>
+        <div style={{ opacity: p, transform: `translateY(${(1 - p) * 20}px)`, marginTop: 6, fontFamily: FONT, fontSize: 34, letterSpacing: 1, color: C.muted }}>
+          A free AAC app for people with aphasia
+        </div>
       </AbsoluteFill>
       <Sfx id="chime" at={s(0.15)} volume={0.45} />
-      <Voice id="n04" at={s(0.8)} />
+      <Voice id="n04" at={s(0.7)} />
     </AbsoluteFill>
   );
 };
@@ -170,7 +187,19 @@ const TabletShot: React.FC<{
   );
 };
 
-/* 4 ─ The main demo: bad + leg ─────────────────────────────── */
+/* 4 ─ The main demo: bad + leg, as a real screen recording ──── */
+const LiveBadge: React.FC = () => {
+  const frame = useCurrentFrame();
+  const p = useSpring(s(0.4), { damping: 14 });
+  const blink = 0.55 + 0.45 * Math.cos((frame / 30) * Math.PI);
+  return (
+    <div style={{ position: 'absolute', left: 80, top: 18, display: 'flex', alignItems: 'center', gap: 16, padding: '14px 30px 14px 24px', borderRadius: 60, background: C.surface, boxShadow: '0 16px 40px rgba(0,0,0,.15)', transform: `translateX(${(1 - p) * -60}px)`, opacity: p, fontFamily: FONT }}>
+      <div style={{ width: 18, height: 18, borderRadius: 9, background: '#D8402A', opacity: blink, boxShadow: '0 0 0 6px rgba(216,64,42,.15)' }} />
+      <span style={{ fontSize: 30, fontWeight: 700, color: C.ink }}>Live app</span>
+      <span style={{ fontSize: 30, color: C.muted }}>· real screen recording, no edits</span>
+    </div>
+  );
+};
 export const DemoMain: React.FC = () => {
   const frame = useCurrentFrame();
   const glow = interpolate(frame, [s(0.9), s(1.2), s(2.6), s(3.0)], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -179,17 +208,11 @@ export const DemoMain: React.FC = () => {
       <Backdrop />
       <TabletShot zooms={[
         { from: s(6.7), to: s(9.8), at: P.replies as unknown as [number, number], scale: 1.42, release: s(9.9) },
-        { from: s(11.6), to: s(16.8), at: [P.card1[0] + 120, P.card1[1] + 60], scale: 1.32 },
+        { from: s(11.4), to: s(16.8), at: [720, 840], scale: 1.3 },
       ]}>
-        <ScreenStack shots={[
-          { at: 0, src: 'b-heard.png' },
-          { at: s(3.4), src: 'c-bad.png' },
-          { at: s(5.4), src: 'c2-bad-body.png' },
-          { at: s(6.3), src: 'd-badleg.png' },
-          { at: s(10.8), src: 'e-speak.png' },
-        ]} />
+        <OffthreadVideo src={staticFile('screens/real-run.mp4')} muted style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
         <div style={{ position: 'absolute', left: 48, top: 96, width: 1344, height: 86, borderRadius: 22, boxShadow: `0 0 0 6px ${C.accentBright}`, opacity: glow }} />
-        <VoiceRings x={P.card1[0]} y={P.card1[1]} from={s(12.8)} to={s(15.6)} />
+        <VoiceRings x={720} y={902} from={s(11.6)} to={s(14.4)} />
         <Cursor appearAt={s(2.4)} stops={[
           { at: s(2.4), x: 900, y: 860 },
           { at: s(3.4), x: P.bad[0], y: P.bad[1], tap: true },
@@ -197,21 +220,21 @@ export const DemoMain: React.FC = () => {
           { at: s(6.3), x: P.leg[0], y: P.leg[1], tap: true },
           { at: s(8.4), x: 760, y: 760 },
           { at: s(10.8), x: P.card1[0], y: P.card1[1], tap: true },
-          { at: s(13.5), x: 560, y: 520 },
+          { at: s(12.6), x: 520, y: 560 },
         ]} />
       </TabletShot>
       <Caption delay={s(1.0)} out={s(3.3)}>Anna asks: “How did you sleep last night?”</Caption>
       <Caption delay={s(3.5)} out={s(6.2)}>Daniel taps <Hi>bad</Hi>…</Caption>
       <Caption delay={s(6.4)} out={s(10.4)}>…and <Hi>leg</Hi>. Three whole sentences appear.</Caption>
-      <Caption delay={s(12.6)} out={s(16.6)}><Speaker />“Badly. My leg hurt all night.”</Caption>
+      <Caption delay={s(11.0)} out={s(16.6)}><Speaker />“Badly. My leg hurt all night.”</Caption>
+      <LiveBadge />
       <Sfx id="whoosh" at={0} volume={0.35} />
       <Sfx id="tap" at={s(3.4)} /><Sfx id="tap" at={s(5.4)} /><Sfx id="tap" at={s(6.3)} /><Sfx id="tap" at={s(10.8)} />
       <Sfx id="pop" at={s(6.5)} volume={0.4} />
       <Voice id="n06" at={s(0.8)} />
       <Voice id="n07" at={s(3.0)} />
       <Voice id="n08" at={s(6.1)} />
-      <Voice id="n09" at={s(10.2)} />
-      <Voice id="d01" at={s(12.8)} />
+      <Voice id="d01" at={s(11.0)} />
     </AbsoluteFill>
   );
 };
@@ -434,11 +457,12 @@ export const Close: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const logoP = useSpring(s(3.2), { damping: 16 });
+  const nextP = useSpring(s(4.4), { damping: 18 });
   const fadeOut = interpolate(frame, [durationInFrames - s(0.8), durationInFrames], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ opacity: fadeOut, background: '#000' }}>
       <AbsoluteFill style={{ background: `radial-gradient(70% 70% at 30% 30%, #138A75, ${C.accent} 60%, #0A4E42)` }} />
-      <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 60 }}>
+      <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 60, paddingBottom: 120 }}>
         <Words text="Daniel just answered." size={130} color={C.paper} delay={s(0.5)} stagger={6} align="center" />
         <div style={{ display: 'flex', alignItems: 'center', gap: 28, opacity: logoP, transform: `translateY(${(1 - logoP) * 30}px)` }}>
           <Logo size={100} delay={s(3.2)} dark />
@@ -446,8 +470,13 @@ export const Close: React.FC = () => {
         </div>
         <div style={{ opacity: logoP, fontFamily: FONT, fontSize: 44, color: '#CFEDE6' }}>A few taps. A whole sentence. Your own voice.</div>
       </AbsoluteFill>
-      <div style={{ position: 'absolute', bottom: 60, left: 0, right: 0, textAlign: 'center', fontFamily: FONT, fontSize: 28, color: '#CFEDE6', opacity: logoP }}>
-        FRONTIER//26 · SHIP track · Free, private, runs on the device
+      <div style={{ position: 'absolute', bottom: 56, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, fontFamily: FONT, opacity: nextP, transform: `translateY(${(1 - nextP) * 24}px)` }}>
+        <div style={{ padding: '14px 34px', borderRadius: 50, background: 'rgba(255,255,255,.14)', boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.28)', fontSize: 36, color: C.paper }}>
+          Try it now: <span style={{ fontWeight: 700 }}>mmrksmm.github.io/Halfway</span>
+        </div>
+        <div style={{ fontSize: 26, color: '#CFEDE6' }}>
+          Next: testing with speech therapists · more languages · picture symbols
+        </div>
       </div>
       <Voice id="n17" at={s(0.5)} />
       <Sfx id="chime" at={s(3.2)} volume={0.4} />

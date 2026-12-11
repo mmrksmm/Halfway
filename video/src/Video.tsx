@@ -10,17 +10,17 @@ import { ColdOpen, Close, DemoMain, Doctor, HowItWorks, LogoReveal, Personal, Pr
 import { H, s, W } from './theme';
 
 const SCENES: { C: React.FC; dur: number }[] = [
-  { C: ColdOpen, dur: s(7.2) },
-  { C: Problem, dur: s(13.2) },
-  { C: LogoReveal, dur: s(4.8) },
+  { C: ColdOpen, dur: s(7.0) },
+  { C: LogoReveal, dur: s(4.0) },
   { C: DemoMain, dur: s(16.8) },
   { C: Doctor, dur: s(9.0) },
   { C: Son, dur: s(8.4) },
   { C: Urgent, dur: s(6.6) },
+  { C: Problem, dur: s(14.4) },
   { C: Personal, dur: s(11.0) },
   { C: HowItWorks, dur: s(14.2) },
   { C: Trust, dur: s(6.4) },
-  { C: Close, dur: s(8.6) },
+  { C: Close, dur: s(9.6) },
 ];
 
 const t = (frames: number) => springTiming({ config: { damping: 200 }, durationInFrames: frames });
