@@ -171,7 +171,7 @@ kokoro-82m · kokoro-js · transformers.js · onnx-runtime-web · web-speech-api
 
 ## Try it
 
-- **Video:** https://youtu.be/L99IDOaJzyc
+- **Video:** https://youtu.be/mTdxhG4OAv0
 - **Live demo:** https://mmrksmm.github.io/Halfway/
 - **Source code:** https://github.com/mmrksmm/Halfway
 - Works best in the latest Chrome or Edge on a laptop or Android tablet. Instant mode and the natural
