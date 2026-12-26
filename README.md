@@ -1,74 +1,54 @@
 # Halfway
 
-**A few taps become a whole sentence, in your own style and a natural voice.**
-Free, private AI that runs on the device, for people who lost their words after a stroke (aphasia).
+After a stroke many people know exactly what they want to say but can't find the words. This is called aphasia. In Halfway you tap one or two words and get whole sentences to choose from. One more tap says the sentence out loud.
 
-**Try it:** https://mmrksmm.github.io/Halfway/ (latest Chrome or Edge)
+Try it: https://mmrksmm.github.io/Halfway/ (latest Chrome or Edge). There is also a [video](https://youtu.be/iJ58bLTCxU4).
 
-![Halfway conversation screen](submission/screenshots/2-coffee-or-tea.png)
+![Conversation screen with the question "Coffee or tea?"](submission/screenshots/2-coffee-or-tea.png)
 
-The other person speaks. The person taps one or two hint words (`bad` + `leg`). Halfway offers
-three full sentences in different tones ("Badly. My leg hurt all night."). One tap speaks it aloud.
+Someone asks "How did you sleep?". The person taps `bad` and `leg`. Halfway offers three sentences in different tones, for example "Badly. My leg hurt all night."
 
-## Features
+I made it for the FRONTIER//26 buildathon.
 
-- **Instant suggestions** on any device, no download. Every reply uses every hint word.
-- **On-device AI (optional):** Qwen 2.5 / Llama 3.2 through WebLLM and WebGPU, downloaded once,
-  then free, private and offline. Streams each sentence; stale requests are interrupted.
-- **Quality filter:** AI replies that ignore hints, ramble, repeat the question, narrate or swap
-  roles are dropped and replaced by instant ones.
-- **Natural voice:** Kokoro-82M runs in WebAssembly (~90 MB once). Phrases on screen, Yes/No and
-  urgent phrases are prepared in advance and remembered between visits, so a tap plays at once.
-- **Personal:** the person's style, sayings and the people around them shape every sentence.
-- **Learns their words:** a sentence chosen twice for the same hints is offered first next time,
-  marked "Your usual". Stored only on the device.
-- **Always there:** Yes / No / Wait, an Urgent screen, spelling a word. "Coffee or tea?" turns Yes / No into Coffee / Tea.
-- **Accessible:** 64 px+ targets, at most three choices, Fitzgerald-key colours, Atkinson
-  Hyperlegible, light and dark themes, installable PWA, works offline.
+## How it works
 
-## Run locally
+The first suggestions come from a small set of rules in [`fallback.js`](src/engine/fallback.js). They need no download and appear as soon as a word is tapped, on any phone. No tapped word is dropped.
+
+A language model (Qwen 2.5 or Llama 3.2) can be switched on as well. It runs on the device through WebGPU and adds variety. Small models make mistakes, and a person with aphasia can't easily correct a wrong sentence, so each reply goes through a filter. In a test on 30 everyday situations the model wrote 83 sentences and the filter dropped 57. Checked by hand, 49 of those were real errors and 8 were fine sentences that left out a tapped word.
+
+The voice is Kokoro-82M. It also runs on the device and takes about 90 MB, once.
+
+## Decisions
+
+- The first card is always the rule-based one, because it always covers the tapped words.
+- There are at most three choices on the screen, with large buttons, for people who use one hand or have a tremor.
+- "Coffee or tea?" turns the Yes and No buttons into Coffee and Tea.
+- If someone picks the same sentence twice for the same words, it comes first next time.
+- There is no server. The conversation and the profile stay in the browser, and the app works offline after the first load.
+
+## Run it
 
 ```
 py tools/serve.py 5173
 ```
 
-Open http://localhost:5173 in the latest Chrome or Edge.
+Then open http://localhost:5173. The 92 tests run in the browser at http://localhost:5173/tests/.
 
-- Tests: http://localhost:5173/tests/ (92 tests, run in the browser)
-- Model benchmark: http://localhost:5173/tests/bench.html?model=Qwen2.5-0.5B-Instruct-q4f16_1-MLC
-- Demo links open a ready scene, e.g.
-  `/?heard=How%20did%20you%20sleep%3F&hints=bad,leg&partner=Anna&tab=body` or `/?open=urgent`
+It is a static site with no build step. If the host sends the two headers from [`_headers`](_headers), the voice is prepared about 1.4 times faster. GitHub Pages can't send them, and everything still works there.
 
-## Deploy
-
-It is a static site: no build step, no server code. Serve it with these two headers so the voice
-model can use several CPU threads (about 1.4× faster):
-
-```
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: credentialless
-```
-
-`_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) already set them. Without them
-(for example GitHub Pages) everything still works, the voice is just slower to prepare.
-
-## Structure
+## Files
 
 | Path | What it is |
 |---|---|
-| `src/engine/fallback.js` | Instant sentence engine |
-| `src/engine/context.js` | Prompt for the on-device model |
-| `src/engine/parse.js`, `quality.js`, `merge.js` | Parse, filter and combine model replies |
-| `src/engine/llm.js`, `llm-worker.js` | WebLLM in a web worker |
-| `src/voice/` | Kokoro voice worker, audio queue/cache, persistent store |
-| `src/app.js` | The interface |
-| `tests/` | Browser test runner and benchmark |
-| `submission/` | Devpost text and screenshots |
-| `video/` | The demo video as code ([Remotion](https://www.remotion.dev)): `cd video && npm install && npm run render` |
+| `src/engine/` | sentence rules, model prompt, filter, phrase memory |
+| `src/voice/` | the voice, its queue and cache |
+| `src/app.js` | the interface |
+| `tests/` | tests and a model benchmark |
+| `submission/` | the buildathon text and screenshots |
+| `video/` | the demo video as code ([Remotion](https://www.remotion.dev)) |
 
-## Credits and disclosure
+## Credits
 
-Built with WebLLM (MLC AI), Qwen 2.5 and Llama 3.2 open models, kokoro-js and the Kokoro-82M voice
-model, Transformers.js / ONNX Runtime Web, the Web Speech API and the Atkinson Hyperlegible font.
-Code written with AI assistance. Halfway is a communication aid, not a
-medical device. MIT licence.
+Made by Iana Marina. I directed the product and the design and tested the app. Most of the code and tests were written with Claude, an AI assistant, under my direction. The [buildathon text](submission/DEVPOST.md) has the details and the sources.
+
+Halfway uses WebLLM, Qwen 2.5, Llama 3.2, kokoro-js with Kokoro-82M, Transformers.js, ONNX Runtime Web and the Atkinson Hyperlegible font. It is a communication aid, not a medical device. MIT licence.
